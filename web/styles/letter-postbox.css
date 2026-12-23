@@ -1,0 +1,880 @@
+/* ================================================================
+ * 实拍道具级圣诞信件体系（手绘圣诞信笺 + 复古红色 POSTES 邮筒 + 分享结果卡）
+ * 纸面仅承载正片叠底墨迹；所有交互控件置于外部暗丝绒操作台
+ * ================================================================ */
+.kraft-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  overflow-y: auto;
+  background: radial-gradient(circle at 50% 45%, rgba(20, 10, 9, 0.62) 0%, rgba(6, 2, 3, 0.84) 100%);
+  backdrop-filter: blur(11px) saturate(112%);
+  -webkit-backdrop-filter: blur(11px) saturate(112%);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.34s ease, visibility 0s linear 0.34s;
+}
+
+.kraft-modal-overlay.open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 0.34s ease, visibility 0s linear 0s;
+}
+
+/* 悬浮在暗色背景右上角的极简细线关闭圆钮（紧邻语言胶囊，绝不污染纸面） */
+.prop-modal-close {
+  position: fixed;
+  top: max(17px, env(safe-area-inset-top));
+  right: calc(max(18px, env(safe-area-inset-right)) + 74px);
+  z-index: 91;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid rgba(235, 208, 151, 0.28);
+  background: rgba(16, 8, 9, 0.56);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: rgba(246, 238, 224, 0.72);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+  transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+}
+
+.prop-modal-close svg {
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+}
+
+.prop-modal-close:hover {
+  color: var(--champagne-bright);
+  border-color: rgba(235, 208, 151, 0.64);
+  background: rgba(26, 12, 13, 0.82);
+  transform: translateY(-1px);
+}
+
+.prop-composer-stage,
+.prop-result-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  max-width: 100%;
+}
+
+/* ----------------------------------------------------------------
+ * 手绘红白条纹圣诞花环信纸舞台（900 × 1200 严格 3:4 比例）
+ * 正片叠底墨水严格落在上方绿色蝴蝶结 (y≤30%) 与下方圣诞花环 (y≥62.5%) 之间的纯净手抄纸面
+ * ---------------------------------------------------------------- */
+.prop-letter-stage {
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  aspect-ratio: 3 / 4;
+  flex-shrink: 0;
+  transform: translateY(16px) scale(0.965);
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.prop-letter-composer {
+  width: min(468px, 90vw, calc((100dvh - 118px) * 0.75));
+}
+
+.prop-letter-ticket-sheet {
+  width: 100%;
+  transform: none !important;
+  transition: none;
+}
+
+.kraft-modal-overlay.open .prop-letter-composer {
+  transform: translateY(0) scale(1);
+}
+
+.prop-letter-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 2px;
+  pointer-events: none;
+  filter:
+    drop-shadow(0 26px 52px rgba(0, 0, 0, 0.80))
+    drop-shadow(0 5px 14px rgba(0, 0, 0, 0.45));
+}
+
+.prop-letter-ticket-sheet .prop-letter-img {
+  border-radius: 1.5px;
+  filter: none;
+}
+
+/* 正片叠底墨水层：融入凹凸棉浆信纸肌理 */
+.prop-letter-ink {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  mix-blend-mode: multiply;
+  color: #3a1916;
+}
+
+/* 称呼行：紧贴手绘深绿蝴蝶结飘带下方（y = 30.8%），深森林绿手写墨水 */
+.prop-salute-line,
+.prop-letter-dear {
+  position: absolute;
+  left: 22.6%;
+  right: 22.6%;
+  top: 30.8%;
+  height: 5.8cqw;
+  line-height: 5.8cqw;
+  margin: 0;
+  padding: 0;
+}
+
+.prop-salute-line {
+  display: flex;
+  align-items: baseline;
+  gap: 1.4cqw;
+}
+
+.prop-salute-prefix {
+  flex-shrink: 0;
+  font-family: "MarauderQuill", "Songti SC", "STSong", "Georgia", serif;
+  font-size: 4.55cqw;
+  font-weight: 700;
+  line-height: 5.8cqw;
+  color: #174a2b;
+  letter-spacing: 0.1cqw;
+}
+
+.prop-letter-dear {
+  font-family: "MarauderQuill", "Songti SC", "STSong", "Georgia", serif;
+  font-size: 4.6cqw;
+  font-weight: 700;
+  color: #174a2b;
+  letter-spacing: 0.1cqw;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.prop-ink-input {
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  font-family: "MarauderQuill", "Songti SC", "STSong", "Georgia", serif;
+  font-size: 4.1cqw;
+  line-height: 5.8cqw;
+  color: #381815;
+  outline: none;
+}
+
+.prop-ink-emerald {
+  flex: 1;
+  min-width: 0;
+  font-size: 4.55cqw;
+  font-weight: 700;
+  color: #174a2b;
+  letter-spacing: 0.08cqw;
+}
+
+.prop-ink-input::placeholder,
+.prop-ink-textarea::placeholder {
+  color: rgba(102, 52, 42, 0.44);
+  font-style: italic;
+  font-weight: 400;
+}
+
+.prop-ink-emerald::placeholder {
+  font-size: 3.2cqw;
+  color: rgba(23, 74, 43, 0.48);
+}
+
+/* 正文容器：落在绿藤蔓边框内纯净米白纸面（y = 36.4% .. 55.7%），支持3档自适应字号 + 纸色羽化滚动 */
+.prop-letter-body-wrap {
+  position: absolute;
+  left: 22.6%;
+  right: 22.6%;
+  top: 36.4%;
+  height: 19.3%;
+}
+
+.prop-ink-textarea,
+.prop-letter-body {
+  display: block;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  outline: none;
+  resize: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  font-family: "MarauderQuill", "Songti SC", "STSong", "Cochin", "Georgia", serif;
+  font-size: 4.0cqw;
+  line-height: 1.56;
+  letter-spacing: 0.08cqw;
+  color: #3a1916;
+  text-shadow: 0 0 0.3px rgba(58, 25, 22, 0.22);
+  transition: font-size 0.18s ease, line-height 0.18s ease;
+}
+
+.prop-ink-textarea::-webkit-scrollbar,
+.prop-letter-body::-webkit-scrollbar {
+  display: none;
+}
+
+/* 3 档自适应字号（短祝福舒展，中等祝福一屏读完，超长信精致小楷+顺滑滚动） */
+.prop-letter-body-wrap[data-density="medium"] .prop-ink-textarea,
+.prop-letter-body-wrap[data-density="medium"] .prop-letter-body {
+  font-size: 3.35cqw;
+  line-height: 1.46;
+  letter-spacing: 0.05cqw;
+}
+
+.prop-letter-body-wrap[data-density="long"] .prop-ink-textarea,
+.prop-letter-body-wrap[data-density="long"] .prop-letter-body {
+  font-size: 2.95cqw;
+  line-height: 1.42;
+  letter-spacing: 0.04cqw;
+}
+
+/* 溢出时底部留出微距，保证滚到底时末行文字清晰不被渐隐遮罩淡化 */
+.prop-letter-body-wrap.is-scrollable .prop-letter-body,
+.prop-letter-body-wrap.is-scrollable .prop-ink-textarea {
+  padding-bottom: 3.6cqw;
+}
+
+.prop-letter-body-wrap.is-scrollable .prop-letter-body {
+  cursor: text;
+}
+
+/* 真实手抄纸肌理渐隐遮罩：直接淡化墨迹本身，透出底纸凹凸肌理零色差 */
+.prop-letter-body-wrap.has-scroll-bottom:not(.has-scroll-top) .prop-letter-body,
+.prop-letter-body-wrap.has-scroll-bottom:not(.has-scroll-top) .prop-ink-textarea {
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 76%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 76%, transparent 100%);
+}
+
+.prop-letter-body-wrap.has-scroll-top:not(.has-scroll-bottom) .prop-letter-body,
+.prop-letter-body-wrap.has-scroll-top:not(.has-scroll-bottom) .prop-ink-textarea {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 100%);
+}
+
+.prop-letter-body-wrap.has-scroll-top.has-scroll-bottom .prop-letter-body,
+.prop-letter-body-wrap.has-scroll-top.has-scroll-bottom .prop-ink-textarea {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 16%, #000 80%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 16%, #000 80%, transparent 100%);
+}
+
+/* 复古细丝墨迹滚动进度条（仅溢出时轻现于正文右侧，无原生灰条割裂感） */
+.prop-scroll-rail {
+  position: absolute;
+  right: -2.0cqw;
+  top: 4%;
+  bottom: 8%;
+  width: 2px;
+  border-radius: 999px;
+  background: rgba(23, 74, 43, 0.14);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease;
+}
+
+.prop-letter-body-wrap.is-scrollable .prop-scroll-rail {
+  opacity: 1;
+}
+
+.prop-scroll-thumb {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 36%;
+  border-radius: 999px;
+  background: rgba(128, 34, 30, 0.52);
+  transition: top 0.08s linear, height 0.16s ease;
+}
+
+/* 长信底部左侧轻语滚动提示（与右侧落款齐平，零遮挡正文与花环，开始下滑即淡出） */
+.prop-scroll-cue {
+  position: absolute;
+  left: 0;
+  bottom: -5.4cqw;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9cqw;
+  padding: 0.4cqw 0.6cqw 0.4cqw 0;
+  border: none;
+  background: transparent;
+  font-family: "MarauderQuill", "Songti SC", "STSong", "Georgia", serif;
+  font-style: italic;
+  font-size: 2.35cqw;
+  line-height: 1.2;
+  letter-spacing: 0.05cqw;
+  color: rgba(23, 74, 43, 0.74);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-2px);
+  transition: opacity 0.3s ease, transform 0.3s ease, color 0.2s ease;
+}
+
+.prop-letter-body-wrap.show-scroll-cue .prop-scroll-cue {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.prop-scroll-cue:hover {
+  color: #133f24;
+}
+
+.prop-scroll-cue svg {
+  width: 2.5cqw;
+  height: 2.5cqw;
+  flex-shrink: 0;
+  animation: scrollCueBob 1.7s ease-in-out infinite;
+}
+
+@keyframes scrollCueBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(1.6px); }
+}
+
+.prop-letter-body {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* 落款签名区：优雅收束于手绘圣诞花环正上方（y = 56.0% .. 62.0%），完整留出底部花环与金黄光芒 */
+.prop-composer-signoff,
+.prop-viewer-signoff {
+  position: absolute;
+  left: 22.6%;
+  right: 22.6%;
+  top: 56.0%;
+  display: flex;
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 1.4cqw;
+  pointer-events: none;
+}
+
+.prop-composer-signoff {
+  pointer-events: auto;
+}
+
+.prop-signoff-salute {
+  flex-shrink: 0;
+  line-height: 5.4cqw;
+  font-family: "MarauderQuill", "Songti SC", "STSong", "Georgia", serif;
+  font-style: italic;
+  font-size: 3.25cqw;
+  color: rgba(102, 34, 30, 0.84);
+}
+
+.prop-ink-signature {
+  width: 44%;
+  min-width: 19cqw;
+  height: 5.4cqw;
+  line-height: 5.4cqw;
+  padding-right: 1.4cqw;
+  box-sizing: border-box;
+  text-align: right;
+  font-family: "Snell Roundhand", "MarauderQuill", "Songti SC", "STSong", cursive, serif;
+  font-style: italic;
+  font-size: 4.55cqw;
+  font-weight: 600;
+  color: #2f1210;
+}
+
+.prop-ink-signature::placeholder {
+  font-family: "MarauderQuill", "Songti SC", "STSong", serif;
+  font-size: 2.95cqw;
+}
+
+.prop-letter-sender {
+  line-height: 5.4cqw;
+  padding-right: 0.8cqw;
+  font-family: "Snell Roundhand", "MarauderQuill", "Songti SC", "STSong", cursive, serif;
+  font-size: 4.85cqw;
+  font-style: italic;
+  font-weight: 700;
+  color: #2d110e;
+  transform: rotate(-1.5deg);
+  transform-origin: right baseline;
+}
+
+/* ----------------------------------------------------------------
+ * 复古铸铁红色 POSTES 邮筒 + 拍立得 / 小票式吐纸动效舞台
+ * 邮筒实拍比例 688 × 874 (0.7872)；投递口精确位于 x=22.2%..77.2%, y=19.7%..24.4%
+ * ---------------------------------------------------------------- */
+.postbox-delivery-stage {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.postbox-stage-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  max-width: 100%;
+}
+
+.postbox-machine {
+  position: relative;
+  width: min(560px, 92vw, calc((100dvh - 116px) * 0.7872));
+  aspect-ratio: 688 / 874;
+  flex-shrink: 0;
+  transform: translateY(18px) scale(0.96);
+  transition: transform 0.46s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.kraft-modal-overlay.open .postbox-machine {
+  transform: translateY(0) scale(1);
+}
+
+.postbox-delivery-stage.is-sealed .postbox-machine {
+  cursor: pointer;
+}
+
+.postbox-body-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 5px;
+  pointer-events: none;
+  filter:
+    drop-shadow(0 32px 62px rgba(0, 0, 0, 0.84))
+    drop-shadow(0 8px 18px rgba(0, 0, 0, 0.52));
+  transition: filter 0.38s ease, transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 吐纸时的轻微机械走纸震动（贴合拍立得 / 热敏小票机马达节奏） */
+.postbox-delivery-stage.is-printing .postbox-machine {
+  animation: postboxMotorHum 1.85s linear both;
+}
+
+@keyframes postboxMotorHum {
+  0%, 100% { transform: translateY(0) scale(1); }
+  5%   { transform: translateY(-0.8px) scale(1.001); }
+  12%  { transform: translateY(0.5px) scale(1); }
+  22%  { transform: translateY(-0.8px) scale(1.001); }
+  29%  { transform: translateY(0.5px) scale(1); }
+  40%  { transform: translateY(-0.8px) scale(1.001); }
+  47%  { transform: translateY(0.5px) scale(1); }
+  58%  { transform: translateY(-0.7px) scale(1.001); }
+  65%  { transform: translateY(0.4px) scale(1); }
+  78%  { transform: translateY(-0.6px) scale(1.001); }
+  85%  { transform: translateY(0.7px) scale(1); }
+}
+
+/* 投递口隐藏热区 + 暖金微光呼吸（待机态吸引轻点） */
+.postbox-slot-trigger {
+  position: absolute;
+  left: 20.5%;
+  top: 17.5%;
+  width: 58.6%;
+  height: 9.5%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  z-index: 6;
+  transition: opacity 0.3s ease;
+}
+
+.postbox-slot-glow {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  top: 28%;
+  height: 44%;
+  border-radius: 999px;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 224, 160, 0.42) 0%,
+    rgba(235, 186, 110, 0.14) 55%,
+    transparent 82%
+  );
+  animation: slotGlowPulse 2.2s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+@keyframes slotGlowPulse {
+  from { opacity: 0.35; transform: scaleX(0.92); }
+  to { opacity: 0.92; transform: scaleX(1.02); }
+}
+
+.postbox-delivery-stage:not(.is-sealed) .postbox-slot-trigger {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* 吐纸窗口：顶边严丝合缝锁定在红色邮筒投递口黑缝内沿 (top: 20.7%)；左右下留足投影安全区不被裁切 */
+.postbox-paper-chute {
+  position: absolute;
+  top: 20.7%;
+  left: calc(22.4% - 26px);
+  width: calc(54.6% + 52px);
+  padding: 0 26px 36px;
+  overflow: hidden;
+  z-index: 4;
+  pointer-events: none;
+}
+
+/* 投递口上金属唇沿向下投射的真实暗影：让信纸看起来真正是从铁盒缝隙内部滑出 */
+.postbox-paper-chute::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 25px;
+  right: 25px;
+  height: 16px;
+  z-index: 5;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgba(10, 2, 2, 0.84) 0%,
+    rgba(16, 3, 3, 0.42) 42%,
+    rgba(16, 3, 3, 0.10) 74%,
+    transparent 100%
+  );
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.postbox-delivery-stage.is-printing .postbox-paper-chute::before,
+.postbox-delivery-stage.is-printed .postbox-paper-chute::before,
+.postbox-delivery-stage.is-retracting .postbox-paper-chute::before {
+  opacity: 1;
+}
+
+.postbox-delivery-stage.is-focused .postbox-paper-chute {
+  overflow: visible;
+  z-index: 12;
+}
+
+.postbox-delivery-stage.is-focused .postbox-paper-chute::before {
+  opacity: 0;
+}
+
+/* 像拍立得照片 / 小票一样吐出的圣诞信笺载体 */
+.postbox-letter-ticket {
+  position: relative;
+  width: 100%;
+  transform: translateY(-103%);
+  transform-origin: top center;
+  will-change: transform;
+  filter:
+    drop-shadow(0 16px 26px rgba(14, 2, 2, 0.58))
+    drop-shadow(0 4px 8px rgba(14, 2, 2, 0.36));
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), filter 0.38s ease;
+}
+
+/* 待机态悬停邮筒时，信纸底缘从黑缝里俏皮地探出 11px，暗示随时可吐纸 */
+.postbox-delivery-stage.is-sealed .postbox-machine:hover .postbox-letter-ticket {
+  transform: translateY(calc(-103% + 11px));
+}
+
+.postbox-delivery-stage.is-sealed .postbox-machine:hover .postbox-paper-chute::before {
+  opacity: 0.72;
+}
+
+/* 核心动效：拍立得 / 小票机节奏感分段吐纸（底部圣诞花环先出，顶部绿色蝴蝶结最后出，尾段轻微纸张惯性回弹） */
+.postbox-delivery-stage.is-printing .postbox-letter-ticket {
+  animation: polaroidReceiptEject 1.85s linear both;
+}
+
+@keyframes polaroidReceiptEject {
+  0%   { transform: translateY(-103%) rotate(0deg); }
+  7%   { transform: translateY(-87%) rotate(-0.22deg); }
+  13%  { transform: translateY(-85.5%) rotate(-0.10deg); }
+  24%  { transform: translateY(-67%) rotate(0.20deg); }
+  30%  { transform: translateY(-65.4%) rotate(0.08deg); }
+  42%  { transform: translateY(-46%) rotate(-0.18deg); }
+  48%  { transform: translateY(-44.3%) rotate(-0.06deg); }
+  60%  { transform: translateY(-24.5%) rotate(0.16deg); }
+  66%  { transform: translateY(-22.8%) rotate(0.06deg); }
+  79%  { transform: translateY(-4.5%) rotate(-0.14deg); }
+  87%  { transform: translateY(1.8%) rotate(0.22deg); }
+  94%  { transform: translateY(-0.4%) rotate(-0.08deg); }
+  100% { transform: translateY(0%) rotate(0deg); }
+}
+
+/* 吐纸完成后：信纸自然垂挂在红色邮筒投递口下，支持点击放大细读 */
+.postbox-delivery-stage.is-printed .postbox-letter-ticket {
+  transform: translateY(0%) rotate(0deg);
+  pointer-events: auto;
+  cursor: zoom-in;
+}
+
+.postbox-delivery-stage.is-printed .postbox-letter-ticket:hover {
+  transform: translateY(2px) scale(1.012);
+}
+
+/* 点击信纸进入近距细读态（兼容手机小屏与长信阅读，再点即归位到邮筒口） */
+.postbox-delivery-stage.is-focused .postbox-body-img {
+  filter:
+    brightness(0.42)
+    blur(1.5px)
+    drop-shadow(0 24px 48px rgba(0, 0, 0, 0.72));
+}
+
+.postbox-delivery-stage.is-focused .postbox-letter-ticket {
+  transform: translateY(4%) scale(1.42);
+  cursor: zoom-out;
+  filter:
+    drop-shadow(0 30px 64px rgba(0, 0, 0, 0.86))
+    drop-shadow(0 6px 16px rgba(0, 0, 0, 0.48));
+}
+
+.postbox-delivery-stage.is-focused .postbox-letter-ticket:hover {
+  transform: translateY(4%) scale(1.42);
+}
+
+/* 点击“重新收入邮筒”时：信纸顺滑倒卷收回投递口 */
+.postbox-delivery-stage.is-retracting .postbox-letter-ticket {
+  animation: polaroidReceiptRetract 0.56s cubic-bezier(0.45, 0, 0.72, 0.25) both;
+}
+
+@keyframes polaroidReceiptRetract {
+  0%   { transform: translateY(0%) rotate(0deg); }
+  18%  { transform: translateY(2%) rotate(0.18deg); }
+  100% { transform: translateY(-103%) rotate(0deg); }
+}
+
+/* 底部提示与操作栏：在邮筒待机态与吐纸完成态之间无缝切换 */
+.postbox-caption-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.postbox-delivery-stage:not(.is-sealed) .postbox-caption-bar {
+  display: none;
+}
+
+.postbox-recipient-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 90vw;
+  font-size: 11.5px;
+  letter-spacing: 0.7px;
+  color: rgba(240, 218, 174, 0.78);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.postbox-tag-to {
+  font-family: "MarauderQuill", "Songti SC", "STSong", serif;
+  font-weight: 600;
+  color: var(--champagne-bright);
+}
+
+.postbox-tag-addr {
+  font-style: italic;
+  color: rgba(235, 208, 151, 0.68);
+}
+
+.postbox-actions-bar {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(8px);
+  transition: opacity 0.36s ease, transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.postbox-delivery-stage.is-sealed .postbox-actions-bar {
+  display: none;
+}
+
+.postbox-delivery-stage.is-printed .postbox-actions-bar {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.share-make-own-link {
+  margin-top: 2px;
+  font-size: 11.5px;
+  letter-spacing: 0.5px;
+  color: rgba(240, 218, 174, 0.64);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(235, 208, 151, 0.24);
+  padding-bottom: 1px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.36s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.postbox-delivery-stage.is-printed .share-make-own-link {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.share-make-own-link:hover {
+  color: var(--champagne-bright);
+  border-color: rgba(235, 208, 151, 0.68);
+}
+
+.postbox-mini-tag {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 12px;
+  text-align: center;
+}
+
+.prop-error-postbox {
+  width: 82px;
+  aspect-ratio: 688 / 874;
+  object-fit: contain;
+  border-radius: 3px;
+  filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.65));
+}
+
+.envelope-hint-caption {
+  margin: 2px 0 0;
+  padding: 7px 18px;
+  max-width: 90vw;
+  text-align: center;
+  border-radius: 999px;
+  background: rgba(15, 7, 8, 0.72);
+  border: 1px solid rgba(235, 208, 151, 0.32);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: var(--champagne-bright);
+  font-size: 12.5px;
+  letter-spacing: 0.9px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.52);
+  animation: hintFloat 2.6s ease-in-out infinite alternate;
+}
+
+@keyframes hintFloat {
+  from { transform: translateY(0px); opacity: 0.85; }
+  to { transform: translateY(-3px); opacity: 1; }
+}
+
+/* 封缄完成后的暗丝绒分享卡 & 404 提示卡 */
+.prop-result-card,
+.prop-error-card {
+  width: min(468px, 94vw);
+  padding: 16px 18px 14px;
+  border-radius: 18px;
+  background: rgba(15, 7, 8, 0.84);
+  border: 1px solid rgba(235, 208, 151, 0.26);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.66);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+}
+
+.prop-result-title {
+  margin: 0;
+  font-family: "MarauderFellSC", "Songti SC", "STSong", "Noto Serif SC", "Georgia", serif;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.8px;
+  color: var(--champagne-bright);
+}
+
+.prop-result-desc {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: rgba(246, 238, 224, 0.74);
+  max-width: 410px;
+}
+
+.prop-url-row {
+  width: 100%;
+  display: flex;
+  gap: 8px;
+}
+
+.prop-url-input {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(235, 208, 151, 0.24);
+  background: rgba(255, 245, 228, 0.06);
+  color: var(--champagne-bright);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.5px;
+  outline: none;
+}
+
+.prop-copy-btn {
+  padding: 7px 15px;
+  border-radius: 999px;
+  border: 1px solid rgba(235, 208, 151, 0.42);
+  background: rgba(235, 208, 151, 0.14);
+  color: var(--champagne-bright);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.prop-copy-btn:hover {
+  background: rgba(235, 208, 151, 0.24);
+  border-color: rgba(235, 208, 151, 0.68);
+  transform: translateY(-1px);
+}
+
+@media (max-width: 560px) {
+  .kraft-modal-overlay {
+    padding: 12px 10px;
+  }
+  .prop-letter-composer {
+    width: min(92vw, calc((100dvh - 134px) * 0.75));
+  }
+  .postbox-machine {
+    width: min(94vw, calc((100dvh - 126px) * 0.7872));
+  }
+  .postbox-delivery-stage.is-focused .postbox-letter-ticket {
+    transform: translateY(2%) scale(1.56);
+  }
+  .postbox-delivery-stage.is-focused .postbox-letter-ticket:hover {
+    transform: translateY(2%) scale(1.56);
+  }
+}

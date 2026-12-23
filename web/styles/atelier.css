@@ -1,0 +1,945 @@
+/* ----------------------------------------------------------------
+ * 与主舞台 .dock-bar 完全同源的极简画廊鎏金微触点胶囊
+ * ---------------------------------------------------------------- */
+.atelier-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  max-width: 94vw;
+}
+
+.atelier-dock-bar {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--velvet-glass);
+  border: 1px solid var(--hairline);
+  backdrop-filter: blur(18px) saturate(120%);
+  -webkit-backdrop-filter: blur(18px) saturate(120%);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.58);
+}
+
+.atelier-result-bar {
+  background: rgba(255, 245, 228, 0.03);
+  box-shadow: none;
+  padding: 5px 10px;
+}
+
+.atelier-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 15px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: rgba(246, 238, 224, 0.84);
+  font-family: "MarauderFellSC", "Songti SC", "STSong", -apple-system, BlinkMacSystemFont, serif;
+  font-size: 12.5px;
+  letter-spacing: 0.9px;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.22s ease, border-color 0.22s ease, background 0.22s ease, transform 0.2s ease, box-shadow 0.26s ease;
+}
+
+.atelier-pill-btn:hover:not(:disabled) {
+  color: var(--champagne-bright);
+  border-color: rgba(235, 208, 151, 0.38);
+  background: rgba(235, 208, 151, 0.09);
+  transform: translateY(-1px);
+}
+
+.atelier-pill-btn.is-gold {
+  color: var(--champagne-bright);
+  border-color: rgba(235, 208, 151, 0.36);
+  background: rgba(235, 208, 151, 0.10);
+}
+
+.atelier-pill-btn.is-gold:hover:not(:disabled) {
+  border-color: rgba(235, 208, 151, 0.65);
+  background: rgba(235, 208, 151, 0.18);
+  box-shadow: 0 0 18px rgba(235, 208, 151, 0.22);
+}
+
+.atelier-pill-btn.is-seal {
+  color: var(--champagne-bright);
+  border-color: rgba(235, 208, 151, 0.44);
+  background: linear-gradient(135deg, rgba(110, 24, 28, 0.46) 0%, rgba(56, 12, 15, 0.56) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 234, 194, 0.16);
+}
+
+.atelier-pill-btn.is-seal:hover:not(:disabled) {
+  color: #fff8e8;
+  border-color: rgba(245, 216, 158, 0.74);
+  background: linear-gradient(135deg, rgba(136, 30, 35, 0.62) 0%, rgba(74, 15, 19, 0.72) 100%);
+  box-shadow: 0 0 20px rgba(196, 62, 54, 0.28), inset 0 1px 0 rgba(255, 238, 202, 0.24);
+}
+
+.atelier-pill-btn:disabled {
+  opacity: 0.45;
+  cursor: wait;
+}
+
+.atelier-btn-svg {
+  width: 15.5px;
+  height: 15.5px;
+  flex-shrink: 0;
+  opacity: 0.92;
+  pointer-events: none;
+}
+
+.atelier-whisper-meta {
+  max-width: min(460px, 90vw);
+  text-align: center;
+  font-size: 11px;
+  letter-spacing: 0.6px;
+  color: rgba(235, 208, 151, 0.56);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.prop-meta-dot {
+  margin: 0 6px;
+  opacity: 0.45;
+}
+
+/* ================================================================
+ * 法式银盘信封手工坊（French Silver Tray Atelier + 实时棉浆信封 + 干花 + 丝带 + 3D不规则火漆）
+ * ================================================================ */
+.atelier-craft-stage,
+.tray-unbox-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  max-width: 100%;
+  width: 100%;
+}
+
+/* 法式复古椭圆镜面银盘舞台（实拍比例 980 × 642 ≈ 1.5265），置于暗酒红丝绒氛围晕光之上 */
+.silver-tray-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(650px, 92vw, calc((100dvh - 300px) * 1.5265));
+  min-width: 300px;
+  aspect-ratio: 980 / 642;
+  flex-shrink: 0;
+  isolation: isolate;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+}
+
+.silver-tray-stage.is-viewer {
+  width: min(710px, 94vw, calc((100dvh - 150px) * 1.5265));
+}
+
+.silver-tray-stage.is-mini {
+  width: min(380px, 84vw, calc((100dvh - 360px) * 1.5265));
+  min-width: 240px;
+}
+
+.silver-tray-stage::before {
+  content: "";
+  position: absolute;
+  inset: -12% -10%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(110, 18, 28, 0.44) 0%,
+    rgba(62, 10, 16, 0.22) 48%,
+    transparent 74%
+  );
+  pointer-events: none;
+}
+
+.silver-tray-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  filter:
+    drop-shadow(0 30px 58px rgba(0, 0, 0, 0.86))
+    drop-shadow(0 8px 18px rgba(0, 0, 0, 0.56));
+}
+
+/* 居中静卧在法式银盘内的实拍棉浆信封（3:2 实拍比例） */
+.custom-envelope-el {
+  position: relative;
+  width: 63.5%;
+  aspect-ratio: 3 / 2;
+  z-index: 2;
+  filter:
+    drop-shadow(0 18px 28px rgba(10, 4, 4, 0.64))
+    drop-shadow(0 4px 8px rgba(10, 4, 4, 0.42));
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.38s ease;
+}
+
+.custom-envelope-el.is-interactive {
+  cursor: pointer;
+}
+
+.custom-envelope-el.is-interactive:hover {
+  transform: translateY(-2px) scale(1.012);
+}
+
+/* 实拍棉浆信封层 */
+.custom-env-paper-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+/* 实拍丝带层（真实织物/金线透明叠层） */
+.custom-env-ribbon-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  z-index: 3;
+  pointer-events: none;
+  filter: drop-shadow(0 5px 8px rgba(8, 2, 2, 0.44));
+}
+
+/* 压在火漆下方、斜向 40° 舒展的独立微距干花/压花层 */
+.custom-env-botanical {
+  position: absolute;
+  left: 50%;
+  top: 63%;
+  width: 52%;
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+  transform: translate(-36%, -58%);
+  z-index: 4;
+  pointer-events: none;
+  filter:
+    drop-shadow(0 7px 11px rgba(10, 3, 3, 0.48))
+    drop-shadow(0 2px 3px rgba(10, 3, 3, 0.30));
+  transition: opacity 0.24s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 微距实拍不规则火漆 + 中心凹槽 3D 浮雕压印层（锚定于三角封口尖端 y=63%） */
+.custom-env-wax-btn,
+.custom-env-wax-static {
+  position: absolute;
+  left: 50%;
+  top: 63%;
+  width: 28%;
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%);
+  padding: 0;
+  border: none;
+  background: transparent;
+  z-index: 6;
+}
+
+.custom-env-wax-btn {
+  cursor: pointer;
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+}
+
+.custom-env-wax-btn:hover {
+  transform: translate(-50%, -50%) scale(1.06);
+}
+
+.custom-env-wax-btn:active {
+  transform: translate(-50%, -50%) scale(0.94);
+}
+
+.custom-env-wax-btn.is-stamping {
+  animation: waxStampPress 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes waxStampPress {
+  0%   { transform: translate(-50%, -50%) scale(1.16); }
+  45%  { transform: translate(-50%, -50%) scale(0.92); }
+  100% { transform: translate(-50%, -50%) scale(1); }
+}
+
+.custom-env-wax-photo {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  filter:
+    drop-shadow(0 10px 16px rgba(8, 2, 2, 0.62))
+    drop-shadow(0 2px 5px rgba(8, 2, 2, 0.44));
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.custom-env-wax-emboss {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.wax-seal-halo {
+  position: absolute;
+  inset: -12%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(235, 198, 124, 0.42) 0%, rgba(188, 52, 54, 0.18) 52%, transparent 74%);
+  animation: waxHaloPulse 2.3s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+@keyframes waxHaloPulse {
+  from { opacity: 0.40; transform: scale(0.93); }
+  to { opacity: 0.92; transform: scale(1.10); }
+}
+
+/* 收信页第一幕：揭开专属火漆过渡态 */
+.tray-unbox-stage.is-unsealing .custom-env-wax-btn {
+  transform: translate(-50%, -72%) scale(1.22) rotate(-14deg);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.tray-unbox-stage.is-unsealing .custom-envelope-el {
+  transform: translateY(14px) scale(1.04);
+  opacity: 0;
+}
+
+.tray-unbox-stage.is-unsealing .silver-tray-stage {
+  opacity: 0;
+  transform: scale(0.96);
+}
+
+/* ----------------------------------------------------------------
+ * 手工坊暗丝绒材料托盘（5 分类 Tabs + 横向卡片画廊 + 圆形黄铜手绘印板）
+ * ---------------------------------------------------------------- */
+.atelier-workshop-panel {
+  width: min(640px, 94vw);
+  border-radius: 18px;
+  background: rgba(15, 8, 9, 0.80);
+  border: 1px solid rgba(235, 208, 151, 0.22);
+  backdrop-filter: blur(20px) saturate(120%);
+  -webkit-backdrop-filter: blur(20px) saturate(120%);
+  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.62);
+  overflow: hidden;
+}
+
+.atelier-tabs {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 7px 10px 6px;
+  border-bottom: 1px solid rgba(235, 208, 151, 0.14);
+}
+
+.atelier-tab {
+  padding: 5px 13px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: rgba(244, 234, 216, 0.64);
+  font-family: "MarauderFellSC", "Songti SC", "STSong", -apple-system, serif;
+  font-size: 12px;
+  letter-spacing: 0.7px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+.atelier-tab:hover {
+  color: var(--champagne-bright);
+}
+
+.atelier-tab.is-active {
+  color: var(--champagne-bright);
+  background: rgba(235, 208, 151, 0.13);
+  border-color: rgba(235, 208, 151, 0.36);
+}
+
+.atelier-pane-body {
+  padding: 11px 12px 12px;
+  min-height: 132px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.atelier-pane {
+  display: none;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.atelier-pane.is-active {
+  display: flex;
+}
+
+/* 统一精致横向卡片画廊（隐藏原生滚动条 + 两侧淡出羽化 + 极细暗金切换微箭头） */
+.atelier-rail-shell {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+}
+
+.atelier-gallery-rail {
+  display: flex;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 8px;
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-behavior: smooth;
+  padding: 3px 6px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.atelier-gallery-rail::-webkit-scrollbar {
+  display: none;
+}
+
+.atelier-gallery-rail.is-centered-fit:not(.has-overflow) {
+  justify-content: center;
+}
+
+/* 两侧羽化淡出：仅在对应方向可滑动时启用 */
+.atelier-rail-shell.can-scroll-left:not(.can-scroll-right) .atelier-gallery-rail {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 32px, #000 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 32px, #000 100%);
+}
+
+.atelier-rail-shell.can-scroll-right:not(.can-scroll-left) .atelier-gallery-rail {
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 32px), transparent 100%);
+  mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 32px), transparent 100%);
+}
+
+.atelier-rail-shell.can-scroll-left.can-scroll-right .atelier-gallery-rail {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 32px, #000 calc(100% - 32px), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 32px, #000 calc(100% - 32px), transparent 100%);
+}
+
+.atelier-rail-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 4;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid rgba(235, 208, 151, 0.34);
+  background: rgba(18, 9, 10, 0.86);
+  color: rgba(244, 224, 178, 0.92);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.56);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.18s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.atelier-rail-arrow svg {
+  width: 13px;
+  height: 13px;
+}
+
+.atelier-rail-arrow.is-prev {
+  left: 2px;
+}
+
+.atelier-rail-arrow.is-next {
+  right: 2px;
+}
+
+.atelier-rail-shell.can-scroll-left .atelier-rail-arrow.is-prev,
+.atelier-rail-shell.can-scroll-right .atelier-rail-arrow.is-next {
+  opacity: 0.88;
+  pointer-events: auto;
+}
+
+.atelier-rail-arrow:hover:not(:disabled) {
+  opacity: 1;
+  border-color: rgba(235, 208, 151, 0.78);
+  background: rgba(34, 16, 18, 0.96);
+  transform: translateY(-50%) scale(1.06);
+}
+
+.atelier-gallery-card {
+  flex: 0 0 auto;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  width: 74px;
+  padding: 6px 5px 6px;
+  border-radius: 12px;
+  border: 1px solid rgba(235, 208, 151, 0.14);
+  background: rgba(255, 245, 228, 0.035);
+  color: rgba(244, 234, 216, 0.74);
+  cursor: pointer;
+  transition: transform 0.18s ease, border-color 0.2s ease, background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.atelier-gallery-card:hover {
+  transform: translateY(-1.5px);
+  border-color: rgba(235, 208, 151, 0.40);
+  color: var(--champagne-bright);
+}
+
+.atelier-gallery-card.is-active {
+  border-color: rgba(235, 208, 151, 0.72);
+  background: rgba(235, 208, 151, 0.14);
+  color: var(--champagne-bright);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.34);
+}
+
+.atelier-gallery-card.is-paper {
+  width: 72px;
+}
+
+.atelier-gallery-card.is-ribbon {
+  width: 82px;
+}
+
+.atelier-gallery-card.is-motif,
+.atelier-gallery-card.is-wax-color {
+  width: 74px;
+  padding: 5px 4px;
+  gap: 4px;
+}
+
+.gallery-thumb.is-wax-color {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 246, 232, 0.09) 0%, rgba(16, 8, 9, 0.56) 100%);
+  border: 1px solid rgba(235, 208, 151, 0.22);
+}
+
+.gallery-thumb.is-wax-color img {
+  width: 96%;
+  height: 96%;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.58));
+  pointer-events: none;
+}
+
+.atelier-gallery-card.is-wax-color.is-active .gallery-thumb.is-wax-color {
+  border-color: rgba(235, 208, 151, 0.72);
+}
+
+.gallery-thumb {
+  position: relative;
+  width: 52px;
+  height: 46px;
+  border-radius: 9px;
+  background: radial-gradient(circle, rgba(255, 248, 235, 0.11) 0%, rgba(18, 9, 10, 0.46) 100%);
+  border: 1px solid rgba(235, 208, 151, 0.14);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.gallery-thumb.is-paper {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 245, 224, 0.34);
+  box-shadow: inset 0 2px 5px rgba(255, 255, 255, 0.16), 0 4px 10px rgba(0, 0, 0, 0.42);
+}
+
+.gallery-thumb.is-paper img {
+  width: 145%;
+  height: 145%;
+  object-fit: cover;
+  object-position: 50% 62%;
+  pointer-events: none;
+}
+
+.atelier-gallery-card.is-active .gallery-thumb.is-paper {
+  border-color: var(--champagne-bright);
+  box-shadow: 0 0 0 2px rgba(235, 208, 151, 0.34), 0 4px 12px rgba(0, 0, 0, 0.48);
+}
+
+.gallery-thumb.is-botanical img {
+  width: 90%;
+  height: 90%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.gallery-thumb.is-ribbon,
+.atelier-gallery-card.is-ribbon .gallery-thumb.is-none {
+  width: 64px;
+  height: 44px;
+}
+
+.gallery-thumb.is-ribbon.is-light-bg {
+  background: radial-gradient(circle, #f3ece0 0%, #d8cab6 100%);
+}
+
+.gallery-thumb.is-ribbon img {
+  width: 118%;
+  height: 118%;
+  object-fit: cover;
+  object-position: 50% 62%;
+  pointer-events: none;
+}
+
+.gallery-badge {
+  position: absolute;
+  top: 2px;
+  left: 3px;
+  z-index: 2;
+  font-style: normal;
+  font-size: 8.5px;
+  line-height: 1.2;
+  padding: 1px 4px;
+  border-radius: 999px;
+  background: rgba(16, 8, 9, 0.72);
+  color: rgba(244, 224, 178, 0.92);
+  border: 1px solid rgba(235, 208, 151, 0.25);
+  pointer-events: none;
+}
+
+.gallery-thumb.is-motif {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, rgba(168, 130, 68, 0.28) 0%, rgba(22, 11, 10, 0.86) 100%);
+  border: 1px solid rgba(235, 208, 151, 0.28);
+}
+
+.gallery-thumb.is-motif img {
+  width: 148%;
+  height: 148%;
+  object-fit: contain;
+  filter: sepia(0.45) saturate(1.48) brightness(1.02) hue-rotate(-6deg);
+  pointer-events: none;
+}
+
+.gallery-thumb.is-glyph,
+.gallery-thumb.is-none {
+  font-size: 16px;
+  color: rgba(235, 208, 151, 0.58);
+}
+
+.gallery-label {
+  font-size: 10.5px;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+/* 火漆 / 手绘功能微胶囊按钮 */
+.atelier-mini-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(235, 208, 151, 0.20);
+  background: rgba(255, 245, 228, 0.04);
+  color: rgba(244, 234, 216, 0.78);
+  font-size: 11.5px;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease, transform 0.18s ease;
+}
+
+.atelier-mini-pill:hover:not(:disabled) {
+  border-color: rgba(235, 208, 151, 0.48);
+  color: var(--champagne-bright);
+  transform: translateY(-1px);
+}
+
+.atelier-mini-pill.is-active {
+  border-color: rgba(235, 208, 151, 0.72);
+  background: rgba(235, 208, 151, 0.18);
+  color: var(--champagne-bright);
+}
+
+.atelier-wax-toggles {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* 圆形黄铜火漆手绘印板 */
+.atelier-draw-layout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  width: 100%;
+}
+
+.wax-draw-pad-ring {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  padding: 4px;
+  background: radial-gradient(circle at 32% 28%, #8f6f3b 0%, #4b3519 52%, #231609 100%);
+  border: 1.5px solid rgba(235, 208, 151, 0.48);
+  box-shadow:
+    inset 0 2px 8px rgba(0, 0, 0, 0.72),
+    0 10px 24px rgba(0, 0, 0, 0.56);
+}
+
+.wax-draw-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, rgba(56, 36, 18, 0.94) 0%, rgba(24, 14, 8, 0.98) 100%);
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.wax-draw-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  max-width: 340px;
+}
+
+.wax-draw-hint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: rgba(244, 234, 216, 0.74);
+}
+
+.wax-draw-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+
+.wax-brush-sizes {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(235, 208, 151, 0.22);
+  background: rgba(255, 245, 228, 0.04);
+}
+
+.brush-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+
+.brush-dot span {
+  display: block;
+  border-radius: 50%;
+  background: rgba(244, 234, 216, 0.65);
+}
+
+.brush-dot.is-active {
+  border-color: rgba(235, 208, 151, 0.64);
+  background: rgba(235, 208, 151, 0.16);
+}
+
+.brush-dot.is-active span {
+  background: var(--champagne-bright);
+}
+
+.result-tray-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+@media (max-width: 560px) {
+  .silver-tray-stage {
+    width: min(94vw, calc((100dvh - 320px) * 1.5265));
+    min-width: 260px;
+  }
+  .atelier-tab {
+    padding: 4px 9px;
+    font-size: 11px;
+  }
+  .atelier-draw-layout {
+    gap: 12px;
+  }
+  .wax-draw-pad-ring {
+    width: 96px;
+    height: 96px;
+  }
+  .atelier-dock-bar {
+    gap: 5px;
+    padding: 5px 9px;
+  }
+  .atelier-pill-btn {
+    height: 31px;
+    padding: 0 12px;
+    font-size: 11.5px;
+  }
+}
+
+/* Self-hosted share availability note and offline keepsake download */
+.share-storage-note {
+  margin: 10px 0 4px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(235, 208, 151, 0.24);
+  background: rgba(235, 208, 151, 0.08);
+  color: rgba(244, 224, 178, 0.88);
+  font-size: 11.5px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.share-keepsake-banner {
+  margin: 8px auto 0;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(235, 208, 151, 0.34);
+  background: rgba(22, 10, 12, 0.78);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #f3dca8;
+  font-size: 11.5px;
+  letter-spacing: 0.3px;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.18s ease;
+}
+
+.share-keepsake-banner:hover {
+  border-color: rgba(255, 232, 178, 0.76);
+  background: rgba(58, 18, 22, 0.86);
+  transform: translateY(-1px);
+}
+
+/* 写信台配乐版本选择器（多首 AI 生成择优装入贺卡） */
+.share-take-picker {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px;
+  max-width: min(560px, 92vw);
+  padding: 5px 8px 5px 12px;
+  border-radius: 999px;
+  background: var(--velvet-glass);
+  border: 1px solid rgba(235, 208, 151, 0.24);
+  backdrop-filter: blur(16px) saturate(118%);
+  -webkit-backdrop-filter: blur(16px) saturate(118%);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.44);
+}
+
+.share-take-picker[hidden] {
+  display: none !important;
+}
+
+.share-take-label {
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  color: rgba(235, 208, 151, 0.72);
+  white-space: nowrap;
+}
+
+.share-take-chips {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+}
+
+.share-take-chip {
+  height: 25px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(235, 208, 151, 0.2);
+  background: rgba(255, 245, 230, 0.05);
+  color: rgba(246, 238, 224, 0.8);
+  font-size: 11px;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease, transform 0.15s ease;
+}
+
+.share-take-chip:hover {
+  border-color: rgba(235, 208, 151, 0.5);
+  background: rgba(235, 208, 151, 0.12);
+  color: var(--champagne-bright);
+}
+
+.share-take-chip.is-active {
+  border-color: rgba(245, 216, 158, 0.78);
+  background: rgba(235, 208, 151, 0.22);
+  color: #fff6df;
+  box-shadow: 0 0 12px rgba(235, 208, 151, 0.22);
+}
+
+.share-take-audition {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid rgba(235, 208, 151, 0.34);
+  background: rgba(235, 208, 151, 0.08);
+  color: var(--champagne-bright);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: border-color 0.18s ease, background 0.18s ease, transform 0.15s ease;
+}
+
+.share-take-audition svg {
+  width: 12px;
+  height: 12px;
+  pointer-events: none;
+}
+
+.share-take-audition:hover {
+  border-color: rgba(245, 216, 158, 0.72);
+  background: rgba(235, 208, 151, 0.18);
+  transform: scale(1.05);
+}

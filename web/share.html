@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Air de Noël</title>
+  <meta property="og:title" content="Air de Noël" />
+  <meta property="og:description" content="A musical Marauder's Map winter postcard sealed just for you." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='10' fill='%23ebd097'/></svg>" />
+  <link rel="stylesheet" href="/static/styles/tokens.css?v=air8" />
+  <link rel="stylesheet" href="/static/styles/studio.css?v=air11" />
+  <link rel="stylesheet" href="/static/styles/marauder.css?v=air9" />
+  <link rel="stylesheet" href="/static/styles/letter-postbox.css?v=air8" />
+  <link rel="stylesheet" href="/static/styles/atelier.css?v=air8" />
+  <!--__SHARE_BOOTSTRAP__-->
+</head>
+<body class="share-mode">
+  <!-- 全画幅 Three.js 3D 粒子圣诞树 + 场景背景 + 1-bit Bayer 提灯 -->
+  <canvas id="stageCanvas"></canvas>
+
+  <!-- 左上角轻触胶囊：点击可随时重新展开牛皮纸祝福信 -->
+  <button type="button" class="share-readonly-badge" id="shareHeaderBadge" style="display:none;">
+    <span class="badge-dot" aria-hidden="true"></span>
+    <span id="shareHeaderName"></span>
+  </button>
+
+  <!-- 语言按贺卡语言 / 浏览器请求语言自动适配 -->
+  <button type="button" class="lang-pill" id="langSwitchBtn" data-i18n-title="langSwitchTip" aria-label="Switch Language" style="display:none;">
+    <span class="lang-opt" data-lang-opt="zh">中</span>
+    <span class="lang-sep">/</span>
+    <span class="lang-opt" data-lang-opt="en">EN</span>
+  </button>
+
+  <!-- 只读观赏模式底部极简微触点条（无任何录音或 AI 音乐生成控件） -->
+  <div class="gallery-dock share-dock" id="galleryDock">
+    <div class="dock-bar">
+      <div class="dock-group">
+        <button class="glyph-btn" id="sharePlayBtn" data-i18n-tip="shareTipPlayPause" data-tip="播放 / 暂停音乐">
+          <svg id="sharePlaySvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+            <polygon points="7,4 20,12 7,20" />
+          </svg>
+        </button>
+      </div>
+
+      <span class="dock-divider"></span>
+
+      <div class="dock-group">
+        <button class="glyph-btn accent-seal" id="shareLetterBtn" data-i18n-tip="shareTipOpenLetter" data-tip="展开冬日圣诞来信">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3.2" y="5.5" width="17.6" height="13" rx="2" />
+            <path d="M3.8 6.5l6.3 4.8" />
+            <path d="M20.2 6.5l-6.3 4.8" />
+            <circle cx="12" cy="12.5" r="2.35" />
+            <path d="M12 11.3v2.4M10.8 12.5h2.4" stroke-width="1.1" />
+          </svg>
+        </button>
+
+        <button class="glyph-btn" id="shareDownloadKeepsakeBtn" data-i18n-tip="shareTipDownloadKeepsake" data-tip="下载离线纪念版 (.html) 永久保存" style="display:none;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 4.5v10.5" />
+            <path d="M8 11.2L12 15.2l4-4" />
+            <path d="M5 19.2h14" />
+          </svg>
+        </button>
+
+        <button class="glyph-btn" id="shareHideUiBtn" data-i18n-tip="shareTipPureCanvas" data-tip="纯享画面 (按 H 恢复)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 9V5h4" />
+            <path d="M20 9V5h-4" />
+            <path d="M4 15v4h4" />
+            <path d="M20 15v4h-4" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 受信人两幕式仪式：第一幕 法式银盘上的专属手工火漆信封（拆火漆） -> 第二幕 复古红色邮筒拍立得吐出手绘圣诞信笺 -->
+  <div class="kraft-modal-overlay" id="kraftLetterOverlay" style="display:none" aria-hidden="true">
+    <button type="button" class="prop-modal-close" id="kraftLetterCloseX" aria-label="Close">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+        <path d="M7 7l10 10M17 7L7 17" />
+      </svg>
+    </button>
+
+    <!-- 第一幕：法式银盘上的专属手工棉浆火漆信封（轻点定制火漆拆信） -->
+    <div class="tray-unbox-stage" id="silverTrayEnvelopeStage">
+      <div class="silver-tray-stage is-viewer" id="shareTrayStage">
+        <img loading="lazy"
+          class="silver-tray-img"
+          src="/static/assets/french_silver_tray.webp"
+          alt=""
+          draggable="false"
+        />
+        <div class="custom-envelope-el is-interactive" id="shareEnvelopePreview">
+          <img loading="lazy"
+            class="custom-env-paper-img"
+            data-env-paper-img
+            src="/static/assets/env_cotton_burgundy.webp"
+            alt=""
+            draggable="false"
+          />
+          <img loading="lazy"
+            class="custom-env-ribbon-img"
+            data-env-ribbon-img
+            src="/static/assets/ribbon_gold_twine.webp"
+            alt=""
+            draggable="false"
+          />
+          <img class="custom-env-botanical" data-env-botanical alt="" draggable="false" />
+          <button
+            type="button"
+            class="custom-env-wax-btn is-unseal-trigger"
+            id="shareUnsealWaxBtn"
+            aria-label="Break custom wax seal to open letter"
+          >
+            <span class="wax-seal-halo" aria-hidden="true"></span>
+            <img loading="lazy"
+              class="custom-env-wax-photo"
+              data-env-wax-img
+              src="/static/assets/wax_antique_gold.webp"
+              alt=""
+              draggable="false"
+            />
+            <canvas class="custom-env-wax-emboss" data-env-wax width="280" height="280"></canvas>
+          </button>
+        </div>
+      </div>
+
+      <div class="postbox-caption-bar">
+        <div class="postbox-recipient-pill">
+          <span class="postbox-tag-to" id="trayRecipientLine"></span>
+          <span class="prop-meta-dot" aria-hidden="true">·</span>
+          <span class="postbox-tag-addr" id="trayAddressLine"></span>
+        </div>
+        <p class="envelope-hint-caption" data-i18n="shareTrayEnvelopeHint">轻点专属火漆，拆开这份冬日来信</p>
+      </div>
+    </div>
+
+    <!-- 第二幕：复古红色 POSTES 邮筒拍立得吐纸舞台 -->
+    <div class="postbox-delivery-stage is-sealed" id="postboxStage" style="display:none;">
+      <div
+        class="postbox-stage-wrap"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="kraftLetterDear"
+      >
+        <!-- 复古铸铁红色 POSTES 邮筒 + 投递口吐纸轨道 -->
+        <div class="postbox-machine" id="postboxMachine">
+          <img loading="lazy"
+            class="postbox-body-img"
+            src="/static/assets/christmas_postbox.webp"
+            alt="Vintage crimson Christmas postbox"
+            draggable="false"
+          />
+
+          <!-- 投递口柔光触发提示（待机态轻呼吸，点击邮筒/投递口即可吐纸） -->
+          <button
+            type="button"
+            class="postbox-slot-trigger"
+            id="postboxEjectBtn"
+            aria-label="Eject winter letter from postbox"
+          >
+            <span class="postbox-slot-glow" aria-hidden="true"></span>
+          </button>
+
+          <!-- 精确对齐邮筒投递口上沿的吐纸窗口：信纸从 slot 内部像拍立得 / 小票般逐段向下吐出 -->
+          <div class="postbox-paper-chute" id="postboxPaperChute">
+            <div class="postbox-letter-ticket" id="postboxLetterTicket" title="点击可放大 / 还原信笺">
+              <div class="prop-letter-stage prop-letter-ticket-sheet">
+                <img loading="lazy"
+                  class="prop-letter-img"
+                  src="/static/assets/christmas_letter.webp?v=air2"
+                  alt=""
+                  draggable="false"
+                />
+
+                <div class="prop-letter-ink">
+                  <h2 class="prop-letter-dear" id="kraftLetterDear"></h2>
+
+                  <div class="prop-letter-body-wrap" id="kraftLetterBodyWrap" data-density="short">
+                    <div class="prop-letter-body allow-select" id="kraftLetterBody"></div>
+                    <div class="prop-scroll-rail" aria-hidden="true">
+                      <span class="prop-scroll-thumb" id="kraftLetterScrollThumb"></span>
+                    </div>
+                    <button type="button" class="prop-scroll-cue" id="kraftLetterScrollCue" aria-label="Scroll to read more">
+                      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M8 3.2v8.6M4.6 8.8L8 12.2l3.4-3.4" />
+                      </svg>
+                      <span data-i18n="shareScrollCue">滑动阅读全文</span>
+                    </button>
+                  </div>
+
+                  <div class="prop-viewer-signoff">
+                    <span class="prop-signoff-salute" id="kraftLetterSignOff" data-i18n="shareLetterSignOff">顺颂冬安，</span>
+                    <span class="prop-letter-sender" id="kraftLetterSender"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 待机态底部提示 + 收信人烫金小签 -->
+        <div class="postbox-caption-bar" id="postboxCaptionBar">
+          <div class="postbox-recipient-pill">
+            <span class="postbox-tag-to" id="envRecipientLine"></span>
+            <span class="prop-meta-dot" aria-hidden="true">·</span>
+            <span class="postbox-tag-addr" id="envAddressLine"></span>
+          </div>
+          <p class="envelope-hint-caption" data-i18n="shareEnvelopeHint">轻点红色邮筒，取出你的冬日来信</p>
+        </div>
+
+        <!-- 吐纸完成后的极简画廊鎏金微触点胶囊 -->
+        <div class="atelier-dock-bar postbox-actions-bar" id="postboxActionsBar">
+          <button type="button" class="atelier-pill-btn is-gold" id="kraftLetterFoldBtn">
+            <svg class="atelier-btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3l1.9 6.8L20.7 12l-6.8 2.2L12 21l-1.9-6.8L3.3 12l6.8-2.2z" />
+            </svg>
+            <span data-i18n="shareLetterClose">收起信笺 · 步入雪夜</span>
+          </button>
+
+          <span class="dock-divider"></span>
+
+          <button
+            type="button"
+            class="glyph-btn"
+            id="kraftLetterResealBtn"
+            data-i18n-tip="shareLetterReseal"
+            data-tip="重新收入邮筒"
+            aria-label="Tuck back into postbox"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="3.5" width="16" height="17" rx="2" />
+              <line x1="7.5" y1="8.5" x2="16.5" y2="8.5" />
+              <path d="M12 16.5v-5" />
+              <path d="M9.5 13.8L12 11.3l2.5 2.5" />
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            class="glyph-btn"
+            id="kraftLetterBackToEnvBtn"
+            data-i18n-tip="shareBackToEnvelopeTip"
+            data-tip="重赏银盘火漆信封"
+            aria-label="Admire handcrafted envelope"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3.2" y="5.5" width="17.6" height="13" rx="2" />
+              <path d="M3.8 6.5L12 12.6l8.2-6.1" />
+              <circle cx="12" cy="12.8" r="2.2" />
+            </svg>
+          </button>
+        </div>
+
+        <button type="button" class="share-keepsake-banner" id="shareKeepsakeBanner" style="display:none;"></button>
+        <a class="share-make-own-link" id="shareMakeOwnLink" href="/" data-i18n="shareMakeOwnCta">用你的哼唱，也封缄一封冬日来信 →</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 活点地图开场仪式（由 marauder.js 挂载羊皮纸并刻入被分享者名字与专属足迹） -->
+  <div
+    class="marauder-overlay"
+    id="marauderOverlay"
+    data-blank-src="/static/assets/marauders_blank_parchment.webp"
+    data-ink-src="/static/assets/marauders_ink_artwork.webp"
+  ></div>
+
+  <!-- 找不到卡片时的暗丝绒提示页 -->
+  <div class="share-error-screen" id="shareErrorScreen" style="display:none;">
+    <div class="prop-error-card">
+      <img loading="lazy" class="prop-error-postbox" src="/static/assets/christmas_postbox.webp" alt="" draggable="false" />
+      <h2 class="prop-result-title" id="shareErrorTitle" data-i18n="shareNotFoundTitle">这封冬日密信似乎已随雪飘散</h2>
+      <p class="prop-result-desc" id="shareErrorDesc" data-i18n="shareNotFoundDesc">链接无效或分享卡片不存在，请联系送出贺卡的朋友重新分享。</p>
+      <a class="share-make-own-link" href="/" data-i18n="shareMakeOwnCta" style="margin-top:14px;">用你的哼唱，也封缄一封冬日来信 →</a>
+    </div>
+  </div>
+
+  <!-- 极轻浮现的静默提示 -->
+  <div class="whisper-toast" id="whisperToast"></div>
+
+  <script type="module" src="/static/shareApp.js?v=air17"></script>
+</body>
+</html>

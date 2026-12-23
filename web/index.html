@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Air de Noël | Personalized Musical Christmas Cards</title>
+  <meta name="description" content="Hum a few notes to inspire a Christmas instrumental, write a letter and seal it in wax. Create and share musical Christmas cards from your own server." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Air de Noël | Personalized Musical Christmas Cards" />
+  <meta property="og:description" content="Hum a few notes, choose the instruments and send a wax-sealed Christmas letter with music inspired by your melody." />
+  <link rel="preload" as="image" href="/static/assets/marauders_blank_parchment.webp" fetchpriority="high" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='10' fill='%23ebd097'/></svg>" />
+  <link rel="modulepreload" href="/static/marauder.js?v=air1" />
+  <link rel="modulepreload" href="/static/i18n.js?v=air18" />
+  <script type="module" src="/static/studio/intro.js?v=air1"></script>
+  <link rel="stylesheet" href="/static/styles/tokens.css?v=air8" />
+  <link rel="stylesheet" href="/static/styles/studio.css?v=air17" />
+  <link rel="stylesheet" href="/static/styles/marauder.css?v=air8" />
+  <link rel="stylesheet" href="/static/styles/letter-postbox.css?v=air8" />
+  <link rel="stylesheet" href="/static/styles/atelier.css?v=air19" />
+</head>
+<body>
+  <!-- 全画幅 Three.js 3D 粒子圣诞树 + 巴黎丝绒沙龙 + 1-bit Bayer 提灯画布 -->
+  <canvas id="stageCanvas"></canvas>
+
+  <!-- 右上角语言切换已改为按浏览器请求语言自动适配（可用 ?lang=zh / ?lang=en 调试） -->
+  <button type="button" class="lang-pill" id="langSwitchBtn" data-i18n-title="langSwitchTip" aria-label="Switch Language" style="display:none;">
+    <span class="lang-opt" data-lang-opt="zh">中</span>
+    <span class="lang-sep">/</span>
+    <span class="lang-opt" data-lang-opt="en">EN</span>
+  </button>
+
+  <!-- 极简底部画廊微触点（零标题、零页码、零方框；按 H 键可彻底隐藏录屏） -->
+  <div class="gallery-dock" id="galleryDock">
+    <!-- 可展开的极简微调浮层（明确区分：实时混音 vs 重新生成生效） -->
+    <div class="whisper-drawer" id="whisperDrawer" aria-hidden="true">
+      <div class="drawer-section" id="drawerTakesSection" hidden>
+        <div class="drawer-section-head">
+          <span class="drawer-section-title" data-i18n="drawerTakesTitle">我的曲集</span>
+          <span class="drawer-badge" data-i18n="drawerTakesBadge">点击切换试听</span>
+        </div>
+        <div class="drawer-takes-list" id="drawerTakesList"></div>
+      </div>
+
+      <div class="drawer-divider" id="drawerTakesDivider" hidden></div>
+
+      <div class="drawer-section">
+        <div class="drawer-section-head">
+          <span class="drawer-section-title" data-i18n="drawerMixTitle">后期混音</span>
+          <span class="drawer-badge live" data-i18n="badgeLive">实时生效</span>
+        </div>
+
+        <div class="drawer-row">
+          <span class="drawer-label" data-i18n="volLabel" data-i18n-title="volHint">监听音量</span>
+          <input id="volSlider" class="hairline-slider" type="range" min="0" max="1" step="0.02" value="0.82" />
+          <span class="drawer-val static" id="volVal">82%</span>
+        </div>
+      </div>
+
+      <div class="drawer-divider"></div>
+
+      <div class="drawer-section">
+        <div class="drawer-section-head">
+          <span class="drawer-section-title" data-i18n="drawerAiTitle">圣诞乐团</span>
+          <div class="drawer-head-right">
+            <button type="button" class="drawer-chip mini is-disabled" id="drawerRegenBtn" aria-disabled="true" data-i18n="drawerRegenBtn" data-i18n-title="tipGenNeedMicShort">再写一首</button>
+          </div>
+        </div>
+
+        <div class="drawer-row" id="drawerHumPreviewRow">
+          <span class="drawer-label" data-i18n="drawerHumPreviewLabel" data-i18n-title="drawerHumPreviewHint">我的哼唱</span>
+          <div class="drawer-chip-group">
+            <button type="button" class="drawer-chip mini is-disabled" id="drawerRawHumBtn" aria-disabled="true" data-i18n="drawerRawHumBtn" data-i18n-title="tipGenNeedMicShort">试听原声</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 哼唱确认条 -->
+    <div class="hum-confirm-bar" id="humConfirmBar" hidden>
+      <div class="hum-confirm-copy" id="humConfirmCopy">
+        <span data-i18n="humInspiration"></span>
+        <span data-i18n="humVariation"></span>
+      </div>
+      <span class="hum-confirm-dur" id="humConfirmDur">已录 0.0s</span>
+      <button type="button" class="hum-confirm-btn" id="humCancelBtn" data-i18n="humCancel">取消</button>
+      <button type="button" class="hum-confirm-btn" id="humPreviewBtn" data-i18n="humPreview">试听原声</button>
+      <button type="button" class="hum-confirm-btn" id="humRerecordBtn" data-i18n="humRerecord">重录</button>
+      <button type="button" class="hum-confirm-btn primary" id="humConfirmGenBtn" aria-describedby="humConfirmCopy" data-i18n="humConfirmGen">请乐团创作</button>
+    </div>
+
+    <!-- 主微触点条：风格印章 + 伴奏/粒子雕塑/分享卡片控制 -->
+    <div class="dock-bar">
+      <!-- 左侧：哼唱录音 / 重新生成 / 叠加原声 / 下载 / 播放预览 -->
+      <div class="dock-group">
+        <button class="glyph-btn" id="recBtn" data-tip="点击麦克风，哼几个音符">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+            <rect x="9" y="3" width="6" height="11" rx="3" />
+            <path d="M5 11a7 7 0 0 0 14 0" />
+            <line x1="12" y1="18" x2="12" y2="21" />
+          </svg>
+        </button>
+
+        <button class="glyph-btn accent-gold is-disabled" id="genBtn" aria-disabled="true" data-tip="请先点击左侧麦克风哼唱">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+            <path d="M12 2l2.1 7.9L22 12l-7.9 2.1L12 22l-2.1-7.9L2 12l7.9-2.1z" />
+          </svg>
+        </button>
+
+        <button class="glyph-btn" id="quickExportBtn" data-tip="下载合成 WAV" style="display:none;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+            <path d="M12 4v11" />
+            <path d="M7.5 11.5L12 16l4.5-4.5" />
+            <path d="M5 20h14" />
+          </svg>
+        </button>
+
+        <button class="glyph-btn" id="playBtn" data-tip="播放 / 暂停">
+          <svg id="playSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+            <polygon points="7,4 20,12 7,20" />
+          </svg>
+        </button>
+
+        <button type="button" class="take-cycle-pill" id="takeCycleBtn" hidden data-tip="切换版本" aria-label="Switch generated take">
+          <span aria-hidden="true">♪</span>
+          <span id="takeCycleLabel">#1/1</span>
+        </button>
+      </div>
+
+      <span class="dock-divider"></span>
+
+      <!-- 中间：风格预设 + 8 枚无 Emoji 雕塑线稿音色印章 -->
+      <div class="dock-group style-and-stamps">
+        <button type="button" class="glyph-btn style-preset-btn" id="stylePresetBtn" data-tip="点击切换风格预设">
+          <svg id="stylePresetSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3Q9 12 2 13Q9 14 9 21Q10 14 17 13Q10 12 9 3Z"/><path d="M18 2v7M14.5 5.5h7"/></svg>
+          <span class="style-dots" id="stylePresetDots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        </button>
+        <div class="dock-group stamps-group" id="stampsGroup"></div>
+      </div>
+
+      <span class="dock-divider"></span>
+
+      <!-- 右侧：牛皮纸分享卡 / 切换场景背景 / 粒子炸裂↔凝聚 / 纯享画面 / 更多微调 -->
+      <div class="dock-group">
+        <button class="glyph-btn accent-seal" id="shareCardBtn" data-i18n-tip="tipShareCard" data-tip="书写圣诞火漆来信">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3.2" y="5.5" width="17.6" height="13" rx="2" />
+            <path d="M3.8 6.5l6.3 4.8" />
+            <path d="M20.2 6.5l-6.3 4.8" />
+            <circle cx="12" cy="12.5" r="2.35" />
+            <path d="M12 11.3v2.4M10.8 12.5h2.4" stroke-width="1.1" />
+          </svg>
+        </button>
+
+        <button class="glyph-btn" id="treeStyleBtn" data-tip="圣诞树 (1/2)：流光丝带树 · 点击切换 (T)" aria-label="Switch Christmas tree style">
+          <svg id="treeStyleSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3.2c-1.8 1.5 2.4 2.4 0 3.9-2.8 1.7 3.6 2.7 0 4.6-3.9 2 4.8 3.2 0 5.3-4.6 1.8 5.2 2.4 6.2 2.6" />
+            <line x1="6" y1="20" x2="18" y2="20" opacity="0.65" />
+          </svg>
+        </button>
+
+        <button class="glyph-btn" id="quickBgBtn" data-tip="切换场景背景">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+            <rect x="3.5" y="5" width="17" height="14" rx="2.5" />
+            <circle cx="9" cy="10" r="1.4" />
+            <path d="M5 17l4.8-4.6 3.6 3.2 2.8-2.6L19.5 17" />
+          </svg>
+        </button>
+
+        <button class="glyph-btn" id="hideUiBtn" data-i18n-tip="tipPureCanvas" data-tip="纯享画面 (按 H 恢复)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 9V5h4" />
+            <path d="M20 9V5h-4" />
+            <path d="M4 15v4h4" />
+            <path d="M20 15v4h-4" />
+          </svg>
+        </button>
+
+        <button class="glyph-btn" id="drawerToggleBtn" data-i18n-tip="tipDrawer" data-tip="曲集与音量">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="6" cy="12" r="1.2" fill="currentColor" />
+            <circle cx="12" cy="12" r="1.2" fill="currentColor" />
+            <circle cx="18" cy="12" r="1.2" fill="currentColor" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 手绘圣诞信笺写信台 & 复古红色邮筒投递台 -->
+  <div class="kraft-modal-overlay" id="shareModalOverlay" aria-hidden="true">
+    <button type="button" class="prop-modal-close" id="shareModalClose" aria-label="Close">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+        <path d="M7 7l10 10M17 7L7 17" />
+      </svg>
+    </button>
+
+    <!-- 态一：直接在手绘圣诞花环信纸上提笔写信 -->
+    <div class="prop-composer-stage" id="shareFormView" style="display:none" role="dialog" aria-modal="true" aria-label="Write Winter Letter">
+      <div class="prop-letter-stage prop-letter-composer">
+        <img loading="lazy"
+          class="prop-letter-img"
+          src="/static/assets/christmas_letter.webp?v=air2"
+          alt=""
+          draggable="false"
+        />
+        <div class="prop-letter-ink">
+          <div class="prop-salute-line">
+            <label class="prop-salute-prefix" for="shareRecipientInput" data-i18n="shareDearPrefix">致</label>
+            <input
+              type="text"
+              id="shareRecipientInput"
+              class="prop-ink-input prop-ink-emerald allow-select"
+              maxlength="32"
+              autocomplete="off"
+              data-i18n-placeholder="shareToPlaceholder"
+              placeholder="收信人名字"
+            />
+          </div>
+
+          <div class="prop-letter-body-wrap" id="shareMessageWrap" data-density="short">
+            <textarea
+              id="shareMessageInput"
+              class="prop-ink-textarea allow-select"
+              rows="5"
+              maxlength="360"
+              data-i18n-placeholder="shareMsgPlaceholder"
+              placeholder="见字如面，在手绘圣诞信笺上写下你的冬日祝祷……"
+            ></textarea>
+            <div class="prop-scroll-rail" aria-hidden="true">
+              <span class="prop-scroll-thumb" id="shareMessageScrollThumb"></span>
+            </div>
+          </div>
+
+          <div class="prop-composer-signoff">
+            <label class="prop-signoff-salute" for="shareSenderInput" data-i18n="shareLetterSignOff">顺颂冬安，</label>
+            <input
+              type="text"
+              id="shareSenderInput"
+              class="prop-ink-input prop-ink-signature allow-select"
+              maxlength="28"
+              autocomplete="off"
+              data-i18n-placeholder="shareFromPlaceholder"
+              placeholder="你的署名"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- 与主舞台 Dock 同源的极简画廊鎏金微触点胶囊（细线矢量图标 + 轻语提示） -->
+      <div class="atelier-footer">
+        <div class="share-take-picker" id="shareTakePicker" hidden>
+          <span class="share-take-label" data-i18n="shareTakePickerLabel">为这封信选一首曲子</span>
+          <div class="share-take-chips" id="shareTakeChips"></div>
+          <button
+            type="button"
+            class="share-take-audition"
+            id="shareTakeAuditionBtn"
+            data-i18n-tip="shareTakeAuditionTip"
+            data-tip="试听 / 停止当前选中配乐"
+            aria-label="Audition selected track"
+          >
+            <svg id="shareTakeAuditionSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="7,4 20,12 7,20" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="atelier-dock-bar">
+          <button
+            type="button"
+            class="glyph-btn"
+            id="sharePresetBtn"
+            data-i18n-tip="sharePresetsBtn"
+            data-tip="换一句祝福灵感"
+            aria-label="Inspire blessing"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 4c-5.5 0-10.2 3.4-12.4 8.6L6 18l5.4-1.6C16.6 14.2 20 9.5 20 4z" />
+              <path d="M4.5 19.5l5.5-5.5" />
+              <path d="M14.5 9.5h3.2" />
+            </svg>
+          </button>
+
+          <span class="dock-divider"></span>
+
+          <button type="button" class="atelier-pill-btn is-seal" id="shareNextAtelierBtn">
+            <svg class="atelier-btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="5.5" width="18" height="13" rx="2" />
+              <path d="M3.6 6.5L12 13l8.4-6.5" />
+              <circle cx="12" cy="13.2" r="2.2" />
+            </svg>
+            <span data-i18n="shareNextAtelierBtn">下一步 · 装入信封</span>
+          </button>
+        </div>
+
+        <div class="atelier-whisper-meta">
+          <span id="shareMetaSceneVal">烛火大堂</span>
+          <span class="prop-meta-dot">·</span>
+          <span id="shareMetaMusicVal">经典开场复古爵士《铃儿响叮当》</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 态二：法式银盘信封手工坊（选棉浆信封色 / 干花压花 / 细宽丝带 / 英伦不规则火漆 / 鼠标手绘3D印章） -->
+    <div class="atelier-craft-stage" id="shareAtelierView" style="display:none;" role="dialog" aria-modal="true" aria-label="Craft Custom Envelope & Wax Seal">
+      <div class="silver-tray-stage" id="atelierSilverTrayStage">
+        <img loading="lazy"
+          class="silver-tray-img"
+          src="/static/assets/french_silver_tray.webp"
+          alt=""
+          draggable="false"
+        />
+        <div class="custom-envelope-el" id="atelierEnvelopePreview">
+          <img loading="lazy"
+            class="custom-env-paper-img"
+            data-env-paper-img
+            src="/static/assets/env_cotton_burgundy.webp"
+            alt=""
+            draggable="false"
+          />
+          <img loading="lazy"
+            class="custom-env-ribbon-img"
+            data-env-ribbon-img
+            src="/static/assets/ribbon_gold_twine.webp"
+            alt=""
+            draggable="false"
+          />
+          <img class="custom-env-botanical" data-env-botanical alt="" draggable="false" />
+          <button
+            type="button"
+            class="custom-env-wax-btn"
+            id="atelierWaxTapBtn"
+            title="点击微调不规则手浇角度"
+            aria-label="Cycle organic wax angle"
+          >
+            <img loading="lazy"
+              class="custom-env-wax-photo"
+              data-env-wax-img
+              src="/static/assets/wax_antique_gold.webp"
+              alt=""
+              draggable="false"
+            />
+            <canvas class="custom-env-wax-emboss" data-env-wax width="280" height="280"></canvas>
+          </button>
+        </div>
+      </div>
+
+      <div class="atelier-workshop-panel">
+        <div class="atelier-tabs" role="tablist">
+          <button type="button" class="atelier-tab is-active" data-atelier-tab="paper" data-i18n="shareAtelierTabPaper">棉浆信封</button>
+          <button type="button" class="atelier-tab" data-atelier-tab="botanical" data-i18n="shareAtelierTabBotanical">干花压花</button>
+          <button type="button" class="atelier-tab" data-atelier-tab="ribbon" data-i18n="shareAtelierTabRibbon">丝带束腰</button>
+          <button type="button" class="atelier-tab" data-atelier-tab="wax" data-i18n="shareAtelierTabWax">不规则火漆</button>
+          <button type="button" class="atelier-tab" data-atelier-tab="draw" data-i18n="shareAtelierTabDraw">手绘印章</button>
+        </div>
+
+        <div class="atelier-pane-body">
+          <div class="atelier-pane is-active" id="atelierPanePaper">
+            <div class="atelier-rail-shell" data-gallery-shell>
+              <button type="button" class="atelier-rail-arrow is-prev" data-rail-prev aria-label="Scroll left">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5L5.5 8 10 12.5"/></svg>
+              </button>
+              <div class="atelier-gallery-rail is-centered-fit" id="atelierPaperSwatches" data-gallery-rail></div>
+              <button type="button" class="atelier-rail-arrow is-next" data-rail-next aria-label="Scroll right">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5L10.5 8 6 12.5"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="atelier-pane" id="atelierPaneBotanical">
+            <div class="atelier-rail-shell" data-gallery-shell>
+              <button type="button" class="atelier-rail-arrow is-prev" data-rail-prev aria-label="Scroll left">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5L5.5 8 10 12.5"/></svg>
+              </button>
+              <div class="atelier-gallery-rail" id="atelierBotanicalGrid" data-gallery-rail></div>
+              <button type="button" class="atelier-rail-arrow is-next" data-rail-next aria-label="Scroll right">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5L10.5 8 6 12.5"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="atelier-pane" id="atelierPaneRibbon">
+            <div class="atelier-rail-shell" data-gallery-shell>
+              <button type="button" class="atelier-rail-arrow is-prev" data-rail-prev aria-label="Scroll left">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5L5.5 8 10 12.5"/></svg>
+              </button>
+              <div class="atelier-gallery-rail" id="atelierRibbonStyles" data-gallery-rail></div>
+              <button type="button" class="atelier-rail-arrow is-next" data-rail-next aria-label="Scroll right">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5L10.5 8 6 12.5"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="atelier-pane" id="atelierPaneWax">
+            <div class="atelier-rail-shell is-compact" data-gallery-shell>
+              <button type="button" class="atelier-rail-arrow is-prev" data-rail-prev aria-label="Scroll left">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5L5.5 8 10 12.5"/></svg>
+              </button>
+              <div class="atelier-gallery-rail is-compact is-centered-fit" id="atelierWaxColors" data-gallery-rail></div>
+              <button type="button" class="atelier-rail-arrow is-next" data-rail-next aria-label="Scroll right">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5L10.5 8 6 12.5"/></svg>
+              </button>
+            </div>
+            <div class="atelier-wax-toggles">
+              <button type="button" class="atelier-mini-pill" id="atelierWaxShapeBtn" data-i18n="shareAtelierWaxShape">换不规则蜡形</button>
+              <button type="button" class="atelier-mini-pill" id="atelierGoldBrushBtn" data-i18n="shareAtelierGoldBrush">浮雕扫金</button>
+            </div>
+            <div class="atelier-rail-shell is-compact" data-gallery-shell>
+              <button type="button" class="atelier-rail-arrow is-prev" data-rail-prev aria-label="Scroll left">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5L5.5 8 10 12.5"/></svg>
+              </button>
+              <div class="atelier-gallery-rail is-compact" id="atelierWaxMotifs" data-gallery-rail></div>
+              <button type="button" class="atelier-rail-arrow is-next" data-rail-next aria-label="Scroll right">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5L10.5 8 6 12.5"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="atelier-pane" id="atelierPaneDraw">
+            <div class="atelier-draw-layout">
+              <div class="wax-draw-pad-ring">
+                <canvas id="waxDrawCanvas" class="wax-draw-canvas" width="220" height="220"></canvas>
+              </div>
+              <div class="wax-draw-controls">
+                <p class="wax-draw-hint" data-i18n="shareAtelierDrawHint">在圆形印面上自由手绘，实时压印为 3D 火漆浮雕</p>
+                <div class="wax-draw-toolbar">
+                  <div class="wax-brush-sizes" id="waxBrushSizes">
+                    <button type="button" class="brush-dot" data-brush-w="0.036" aria-label="Fine"><span style="width:4px;height:4px;"></span></button>
+                    <button type="button" class="brush-dot is-active" data-brush-w="0.062" aria-label="Medium"><span style="width:7px;height:7px;"></span></button>
+                    <button type="button" class="brush-dot" data-brush-w="0.098" aria-label="Bold"><span style="width:10px;height:10px;"></span></button>
+                  </div>
+                  <button type="button" class="atelier-mini-pill" id="waxDrawUndoBtn" data-i18n="shareAtelierDrawUndo">撤销</button>
+                  <button type="button" class="atelier-mini-pill" id="waxDrawClearBtn" data-i18n="shareAtelierDrawClear">清空</button>
+                  <button type="button" class="atelier-mini-pill" id="atelierDrawGoldBtn" data-i18n="shareAtelierGoldBrush">浮雕扫金</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="atelier-dock-bar">
+        <button
+          type="button"
+          class="glyph-btn"
+          id="shareBackToLetterBtn"
+          data-i18n-tip="shareAtelierBackTip"
+          data-tip="返回修改信笺"
+          aria-label="Back to letter"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 6l-6 6 6 6" />
+          </svg>
+        </button>
+
+        <span class="dock-divider"></span>
+
+        <button type="button" class="atelier-pill-btn is-seal" id="shareCreateBtn">
+          <svg class="atelier-btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="7.5" />
+            <circle cx="12" cy="12" r="4.2" />
+            <path d="M12 9.5v5M9.5 12h5" stroke-width="1.15" />
+          </svg>
+          <span id="shareCreateBtnText" data-i18n="shareCreateBtn">落印封缄 · 生成分享</span>
+        </button>
+
+        <span class="dock-divider"></span>
+
+        <button
+          type="button"
+          class="glyph-btn"
+          id="shareDirectOfflineBtn"
+          data-i18n-tip="shareDownloadDirectBtn"
+          data-tip="导出独立离线 H5 (.html)"
+          aria-label="Export offline H5"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 4.5v10.5" />
+            <path d="M8 11.2L12 15.2l4-4" />
+            <path d="M5 19.2h14" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- 态三：封缄完成 —— 法式银盘上的专属手工火漆信封预览 + 极简鎏金分享卡 -->
+    <div class="prop-result-stage" id="shareResultView" style="display:none;">
+      <div class="result-tray-preview" aria-hidden="true">
+        <div class="silver-tray-stage is-mini">
+          <img loading="lazy"
+            class="silver-tray-img"
+            src="/static/assets/french_silver_tray.webp"
+            alt=""
+            draggable="false"
+          />
+          <div class="custom-envelope-el is-mini" id="resultEnvelopePreview">
+            <img loading="lazy"
+              class="custom-env-paper-img"
+              data-env-paper-img
+              src="/static/assets/env_cotton_burgundy.webp"
+              alt=""
+              draggable="false"
+            />
+            <img loading="lazy"
+              class="custom-env-ribbon-img"
+              data-env-ribbon-img
+              src="/static/assets/ribbon_gold_twine.webp"
+              alt=""
+              draggable="false"
+            />
+            <img class="custom-env-botanical" data-env-botanical alt="" draggable="false" />
+            <div class="custom-env-wax-static">
+              <img loading="lazy"
+                class="custom-env-wax-photo"
+                data-env-wax-img
+                src="/static/assets/wax_antique_gold.webp"
+                alt=""
+                draggable="false"
+              />
+              <canvas class="custom-env-wax-emboss" data-env-wax width="280" height="280"></canvas>
+            </div>
+          </div>
+        </div>
+        <div class="postbox-mini-tag">
+          <div class="postbox-tag-to" id="miniEnvTo"></div>
+          <div class="postbox-tag-addr" id="miniEnvAddr"></div>
+        </div>
+      </div>
+
+      <div class="prop-result-card">
+        <h3 class="prop-result-title" data-i18n="shareResultTitle">专属火漆已落印 · 静候启封</h3>
+        <p class="prop-result-desc" data-i18n="shareResultDesc">好友打开后将在活点地图上看到自己的名字，亲手揭开你定制的银盘火漆信封，再由红色邮筒吐出信纸。</p>
+
+        <div class="prop-url-row">
+          <input type="text" id="shareUrlInput" class="prop-url-input allow-select" readonly />
+          <button type="button" class="prop-copy-btn" id="shareCopyBtn" data-i18n="shareCopyBtn">复制链接</button>
+        </div>
+
+        <p class="share-storage-note" id="shareStorageNote" data-i18n="shareResultStorageNote">分享链接需要收信人能访问此服务器，且服务器持续运行并保留贺卡数据。可下载下方离线 .html 文件保存。</p>
+
+        <div class="atelier-dock-bar atelier-result-bar">
+          <a class="atelier-pill-btn is-gold" id="shareOpenLink" href="#" target="_blank" rel="noopener">
+            <svg class="atelier-btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M7 17L17 7" />
+              <path d="M9 7h8v8" />
+            </svg>
+            <span data-i18n="shareOpenBtn">预览 H5</span>
+          </a>
+
+          <span class="dock-divider"></span>
+
+          <button type="button" class="atelier-pill-btn" id="shareDownloadBtn">
+            <svg class="atelier-btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 4.5v10.5" />
+              <path d="M8 11.2L12 15.2l4-4" />
+              <path d="M5 19.2h14" />
+            </svg>
+            <span data-i18n="shareDownloadBtn">离线 H5 (.html)</span>
+          </button>
+
+          <span class="dock-divider"></span>
+
+          <button
+            type="button"
+            class="glyph-btn"
+            id="shareEditAgainBtn"
+            data-i18n-tip="shareEditAgainBtn"
+            data-tip="重新修改信件"
+            aria-label="Edit letter"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 4c-5.5 0-10.2 3.4-12.4 8.6L6 18l5.4-1.6C16.6 14.2 20 9.5 20 4z" />
+              <path d="M4.5 19.5l5.5-5.5" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 活点地图魔杖开启仪式（由 marauder.js 挂载羊皮纸与铜版画 SVG，避免与分享页重复维护） -->
+  <div
+    class="marauder-overlay"
+    id="marauderOverlay"
+    data-blank-src="/static/assets/marauders_blank_parchment.webp"
+    data-ink-src="/static/assets/marauders_ink_artwork.webp"
+  ></div>
+
+  <!-- 极轻浮现的静默提示（仅在交互反馈时短暂显示，随后消失） -->
+  <div class="whisper-toast" id="whisperToast"></div>
+
+  <script type="module" fetchpriority="low" src="/static/app.js?v=air20"></script>
+</body>
+</html>

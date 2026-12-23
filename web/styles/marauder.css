@@ -1,0 +1,337 @@
+/* 活点地图开场折页仪式（1:1 真实双层羊皮纸 + 墨迹渗出 + 必须点击翻开） */
+.marauder-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow: hidden;
+  perspective: 1900px;
+  cursor: none;
+  touch-action: none;
+  background: radial-gradient(circle at 50% 50%, rgba(18, 9, 5, 0.4), rgba(8, 4, 3, 0.92));
+  --ink-alpha: 0;
+  --wand-x: 50%;
+  --wand-y: 50%;
+  --wand-ink: 0;
+  --reveal-inner: 0%;
+  --reveal-mid: 0%;
+  --reveal-outer: 0%;
+}
+
+.marauder-svg-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.map-flap {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  overflow: hidden;
+  backface-visibility: hidden;
+  transition: transform 1.25s cubic-bezier(0.22, 0.9, 0.3, 1), opacity 0.95s ease;
+}
+
+.map-flap-left {
+  left: 0;
+  width: calc(50% + 0.5px);
+  transform-origin: left center;
+  transform: rotateY(-88deg);
+  box-shadow: inset -18px 0 32px rgba(42, 18, 8, 0.24), inset 0 0 80px rgba(32, 14, 6, 0.36);
+}
+
+.map-flap-right {
+  left: 50%;
+  width: 50%;
+  transform-origin: right center;
+  transform: rotateY(88deg);
+  box-shadow: inset 18px 0 32px rgba(42, 18, 8, 0.2), inset 0 0 80px rgba(32, 14, 6, 0.36);
+}
+
+.marauder-overlay.unfolded .map-flap-left,
+.marauder-overlay.unfolded .map-flap-right {
+  transform: rotateY(0deg);
+}
+
+.marauder-overlay.opening .map-flap-left {
+  transform: rotateY(-112deg);
+  opacity: 0;
+}
+
+.marauder-overlay.opening .map-flap-right {
+  transform: rotateY(112deg);
+  opacity: 0;
+}
+
+.marauder-overlay.opening {
+  background: transparent;
+  pointer-events: none;
+  cursor: default;
+}
+
+.marauder-overlay.opening #wandCanvas {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* 完整 16:9 双页画布容器：左页占 0~50%，右页左移 -100% 占 50%~100% */
+.map-sheet-inner {
+  position: absolute;
+  top: 0;
+  width: 200%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.map-flap-left .map-sheet-inner {
+  left: 0;
+}
+
+.map-flap-right .map-sheet-inner {
+  left: -100%;
+}
+
+.map-base-parchment {
+  position: absolute;
+  inset: 0;
+  background: #d9ab6e;
+}
+
+.map-base-parchment img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* 8 折竖向风琴纸折痕质感增强 */
+.map-accordion-folds {
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(
+    90deg,
+    transparent 12.2%, rgba(44, 18, 8, 0.14) 12.5%, rgba(255, 240, 210, 0.12) 12.7%, transparent 13.1%,
+    transparent 24.7%, rgba(44, 18, 8, 0.15) 25.0%, rgba(255, 240, 210, 0.14) 25.2%, transparent 25.6%,
+    transparent 37.2%, rgba(44, 18, 8, 0.14) 37.5%, rgba(255, 240, 210, 0.12) 37.7%, transparent 38.1%,
+    transparent 49.65%, rgba(36, 14, 5, 0.24) 50.0%, rgba(255, 242, 215, 0.16) 50.25%, transparent 50.65%,
+    transparent 62.2%, rgba(44, 18, 8, 0.14) 62.5%, rgba(255, 240, 210, 0.12) 62.7%, transparent 63.1%,
+    transparent 74.7%, rgba(44, 18, 8, 0.15) 75.0%, rgba(255, 240, 210, 0.14) 75.2%, transparent 75.6%,
+    transparent 87.2%, rgba(44, 18, 8, 0.14) 87.5%, rgba(255, 240, 210, 0.12) 87.7%, transparent 88.1%
+  );
+}
+
+/* 铜版画墨迹层：正片叠底与真实空白羊皮纸融为一体，受魔杖光斑与径向渗出遮罩控制 */
+.loading-paper .map-ink-layer {
+  display: none;
+}
+
+.map-ink-layer {
+  position: absolute;
+  inset: 0;
+  mix-blend-mode: multiply;
+  opacity: var(--ink-alpha);
+  -webkit-mask-image:
+    radial-gradient(
+      circle 220px at var(--wand-x) var(--wand-y),
+      rgba(0, 0, 0, var(--wand-ink)) 0%,
+      rgba(0, 0, 0, calc(var(--wand-ink) * 0.58)) 56%,
+      transparent 100%
+    ),
+    radial-gradient(
+      ellipse 88% 84% at 50% 48%,
+      #000 0%,
+      #000 var(--reveal-inner),
+      rgba(0, 0, 0, 0.72) var(--reveal-mid),
+      transparent var(--reveal-outer)
+    );
+  mask-image:
+    radial-gradient(
+      circle 220px at var(--wand-x) var(--wand-y),
+      rgba(0, 0, 0, var(--wand-ink)) 0%,
+      rgba(0, 0, 0, calc(var(--wand-ink) * 0.58)) 56%,
+      transparent 100%
+    ),
+    radial-gradient(
+      ellipse 88% 84% at 50% 48%,
+      #000 0%,
+      #000 var(--reveal-inner),
+      rgba(0, 0, 0, 0.72) var(--reveal-mid),
+      transparent var(--reveal-outer)
+    );
+  will-change: opacity, mask-image;
+}
+
+.map-master-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* 走廊两段式鞋印漫步动画 */
+.fp-step {
+  fill: #3e170e;
+  opacity: 0;
+  animation: footprintWalk 4.5s ease-in-out infinite;
+}
+
+.fp-label {
+  font-family: "MarauderQuill", "IM Fell English", "Songti SC", "STSong", "Noto Serif SC", "Georgia", serif;
+  font-style: italic;
+  font-size: 13px;
+  fill: rgba(58, 22, 12, 0.78);
+  letter-spacing: 0.4px;
+}
+
+/* 分享模式：被分享者在活点地图上的专属足迹与折角羊皮纸名牌卷轴 */
+.fp-step-recipient {
+  fill: #7f1814;
+  opacity: 0;
+  animation: footprintWalkBright 3.8s ease-in-out infinite;
+}
+
+.fp-rec-1 { animation-delay: 0.0s; }
+.fp-rec-2 { animation-delay: 0.55s; }
+.fp-rec-3 { animation-delay: 1.10s; }
+.fp-rec-4 { animation-delay: 1.65s; }
+.fp-rec-5 { animation-delay: 2.20s; }
+
+@keyframes footprintWalkBright {
+  0%, 100% { opacity: 0.14; }
+  32%, 68% { opacity: 0.94; }
+}
+
+.recipient-banner-group {
+  animation: bannerFloat 4.2s ease-in-out infinite alternate;
+}
+
+@keyframes bannerFloat {
+  from { transform: translateY(0px); }
+  to { transform: translateY(-2.5px); }
+}
+
+.recipient-banner-body {
+  fill: #f6ead0;
+  stroke: #4c1d11;
+  stroke-width: 1.35;
+  stroke-linejoin: round;
+}
+
+.recipient-banner-fold {
+  fill: #d8be92;
+  stroke: #4c1d11;
+  stroke-width: 1.15;
+  stroke-linejoin: round;
+}
+
+.recipient-banner-inner {
+  fill: none;
+  stroke: rgba(128, 28, 22, 0.45);
+  stroke-width: 0.75;
+}
+
+.recipient-banner-name {
+  font-family: "MarauderFellSC", "Songti SC", "STSong", "Noto Serif SC", "Georgia", serif;
+  font-size: 15.5px;
+  font-weight: 700;
+  fill: #7b1412;
+  letter-spacing: 0.9px;
+}
+
+.fp-step-sender {
+  fill: #4e2214;
+  opacity: 0;
+  animation: footprintWalk 4.5s ease-in-out infinite;
+}
+
+.fp-sender-label {
+  font-family: "MarauderQuill", "Songti SC", "STSong", "Georgia", serif;
+  font-style: italic;
+  font-size: 13.5px;
+  fill: rgba(68, 26, 14, 0.86);
+  letter-spacing: 0.5px;
+}
+
+.fp-1, .fp-6 { animation-delay: 0s; }
+.fp-2, .fp-7 { animation-delay: 0.7s; }
+.fp-3, .fp-8 { animation-delay: 1.4s; }
+.fp-4, .fp-9 { animation-delay: 2.1s; }
+.fp-5, .fp-10 { animation-delay: 2.8s; }
+
+@keyframes footprintWalk {
+  0%, 100% { opacity: 0.08; }
+  35%, 65% { opacity: 0.76; }
+}
+
+/* 底部卷轴内的核心誓言文字 */
+.oath-svg-line {
+  font-family: "MarauderFellSC", "MarauderEngraved", "Songti SC", "STSong", "Noto Serif SC", "Georgia", serif;
+  font-size: 21px;
+  letter-spacing: 1.1px;
+  fill: #2e130b;
+}
+
+.oath-word {
+  opacity: 0;
+  transition: opacity 0.14s ease-out;
+}
+
+.oath-hum-red {
+  fill: #e6222e;
+  stroke: #b8141e;
+  stroke-width: 0.55px;
+  font-weight: 700;
+  font-size: 22.5px;
+  letter-spacing: 1.3px;
+}
+
+.share-mode .oath-hum-red {
+  fill: #087041;
+  stroke: #064e30;
+}
+
+.oath-wreath {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: wreathGentleSway 3.6s ease-in-out infinite alternate;
+}
+
+@keyframes wreathGentleSway {
+  from { transform: rotate(-4deg) scale(0.98); }
+  to { transform: rotate(4deg) scale(1.03); }
+}
+
+.marauder-xmas-accents {
+  opacity: 0.82;
+}
+
+.xmas-flake {
+  animation: flakeTwinkle 3.8s ease-in-out infinite alternate;
+}
+
+.xmas-flake-2 {
+  animation-delay: 1.2s;
+}
+
+.xmas-flake-3 {
+  animation-delay: 2.3s;
+}
+
+@keyframes flakeTwinkle {
+  from { opacity: 0.42; }
+  to { opacity: 0.92; }
+}
+
+.marauder-overlay.ready-to-open {
+  cursor: pointer;
+}
+
+#wandCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 4;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}

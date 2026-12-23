@@ -1,0 +1,142 @@
+@font-face {
+  font-family: "MarauderEngraved";
+  src: url("/static/vendor/cinzel-decorative.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "MarauderFellSC";
+  src: url("/static/vendor/im-fell-english-sc.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "MarauderQuill";
+  src: url("/static/vendor/im-fell-english-italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+:root {
+  --champagne: #ebd097;
+  --champagne-bright: #fff1d0;
+  --crimson: #b82937;
+  --velvet-glass: rgba(16, 8, 9, 0.56);
+  --hairline: rgba(235, 208, 151, 0.22);
+  --text-soft: rgba(246, 238, 224, 0.86);
+  --text-faint: rgba(235, 208, 151, 0.56);
+}
+
+* {
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+input,
+textarea,
+.allow-select {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #090405;
+  font-family: "PingFang SC", "Hiragino Sans GB", -apple-system, BlinkMacSystemFont, sans-serif;
+  color: var(--text-soft);
+}
+
+#stageCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+  touch-action: none;
+}
+
+#stageCanvas:active,
+#stageCanvas.is-dragging {
+  cursor: grabbing;
+}
+
+/* 静默细语提示（短暂浮现） */
+.whisper-toast {
+  position: fixed;
+  top: 26px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-10px);
+  padding: 7px 16px;
+  border-radius: 999px;
+  background: rgba(14, 7, 8, 0.78);
+  border: 1px solid rgba(235, 208, 151, 0.26);
+  backdrop-filter: blur(14px);
+  color: var(--champagne-bright);
+  font-size: 12px;
+  letter-spacing: 0.6px;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 96;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.whisper-toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ================================================================
+ * 右上角极简双语切换胶囊（中 / EN）
+ * ================================================================ */
+.lang-pill {
+  position: fixed;
+  top: max(18px, env(safe-area-inset-top));
+  right: max(18px, env(safe-area-inset-right));
+  z-index: 90;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(235, 208, 151, 0.30);
+  background: rgba(16, 8, 9, 0.56);
+  backdrop-filter: blur(14px) saturate(120%);
+  -webkit-backdrop-filter: blur(14px) saturate(120%);
+  color: rgba(246, 238, 224, 0.56);
+  font-size: 11.5px;
+  letter-spacing: 0.8px;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
+  transition: opacity 0.35s ease, border-color 0.22s ease, background 0.22s ease, transform 0.2s ease;
+}
+
+.lang-pill:hover {
+  border-color: rgba(235, 208, 151, 0.62);
+  background: rgba(24, 11, 12, 0.78);
+  transform: translateY(-1px);
+}
+
+.lang-pill .lang-opt {
+  transition: color 0.2s ease;
+}
+
+.lang-pill .lang-opt.is-current {
+  color: var(--champagne-bright);
+  font-weight: 600;
+}
+
+.lang-pill .lang-sep {
+  opacity: 0.38;
+  font-size: 10px;
+}
