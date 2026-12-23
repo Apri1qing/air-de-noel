@@ -10,12 +10,12 @@ import re
 from pathlib import Path
 from typing import Any, Callable
 
-from envelope_config import PROP_WEBP_FILES, SHARE_BACKDROP_FILES
-from share_audio import BGM_FILE, generated_audio, run_ffmpeg_mp3
+from .envelope_config import PROP_WEBP_FILES, SHARE_BACKDROP_FILES
+from .share_audio import BGM_FILE, generated_audio, run_ffmpeg_mp3
 
 logger = logging.getLogger("snowglobe.bundler")
 
-APP_DIR = Path(__file__).resolve().parent
+APP_DIR = Path(__file__).resolve().parents[1]
 WEB_DIR = APP_DIR / "web"
 SHARES_DIR = APP_DIR / "shares"
 

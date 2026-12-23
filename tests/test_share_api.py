@@ -26,11 +26,9 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from fastapi.testclient import TestClient  # noqa: E402
 
-import envelope_config  # noqa: E402
-import fal_client  # noqa: E402
-import standalone_bundler  # noqa: E402
-from fal_client import FalAccompanyResult, FalApiError, build_accompaniment_payload  # noqa: E402
-from server import app  # noqa: E402
+from air_de_noel import envelope_config, fal_client, standalone_bundler  # noqa: E402
+from air_de_noel.fal_client import FalAccompanyResult, FalApiError, build_accompaniment_payload  # noqa: E402
+from air_de_noel.server import app  # noqa: E402
 
 logger = logging.getLogger("snowglobe.tests.api")
 
@@ -86,15 +84,15 @@ class ShareApiRegressionTest(unittest.TestCase):
         self.addCleanup(resources.close)
         resources.enter_context(patch.dict("os.environ", FAL_KEY=""))
         network = resources.enter_context(
-            patch("fal_client.urllib.request.urlopen", side_effect=AssertionError("Real fal requests are forbidden in tests"))
+            patch("air_de_noel.fal_client.urllib.request.urlopen", side_effect=AssertionError("Real fal requests are forbidden in tests"))
         )
         self.addCleanup(network.assert_not_called)
         log_dir = PROJECT_ROOT / "log"
         log_dir.mkdir(exist_ok=True)
         self.shares_dir = Path(resources.enter_context(tempfile.TemporaryDirectory(prefix="api_test_", dir=log_dir)))
         for module in ("server", "share_service", "standalone_bundler"):
-            resources.enter_context(patch(f"{module}.SHARES_DIR", self.shares_dir))
-        resources.enter_context(patch("standalone_bundler.run_ffmpeg_mp3", return_value=False))
+            resources.enter_context(patch(f"air_de_noel.{module}.SHARES_DIR", self.shares_dir))
+        resources.enter_context(patch("air_de_noel.standalone_bundler.run_ffmpeg_mp3", return_value=False))
 
     def _create_share(self, payload: dict[str, Any]) -> dict[str, Any]:
         resp = self.client.post("/api/shares", json=payload)
@@ -142,7 +140,7 @@ class ShareApiRegressionTest(unittest.TestCase):
                     self.assertNotIn(key, str(response.headers))
 
     def test_accompaniment_requires_key(self) -> None:
-        with patch.dict("os.environ", FAL_KEY=""), patch("server.generate_accompaniment_with_fal") as fal:
+        with patch.dict("os.environ", FAL_KEY=""), patch("air_de_noel.server.generate_accompaniment_with_fal") as fal:
             status = self.client.get("/api/status").json()
             self.assertFalse(status["a2a_ready"])
             self.assertFalse(status["a2a_available"])
@@ -154,9 +152,9 @@ class ShareApiRegressionTest(unittest.TestCase):
     def test_accompaniment_remixes_original_recording(self) -> None:
         remote = FalAccompanyResult(b"remote", "audio/wav", "req", 30, "tags")
         with (
-            patch("server.has_fal_key", return_value=True),
-            patch("server.generate_accompaniment_with_fal", return_value=remote) as fal,
-            patch("server.prepare_loop_wav", return_value=b"loop") as normalize,
+            patch("air_de_noel.server.has_fal_key", return_value=True),
+            patch("air_de_noel.server.generate_accompaniment_with_fal", return_value=remote) as fal,
+            patch("air_de_noel.server.prepare_loop_wav", return_value=b"loop") as normalize,
         ):
             self.assertTrue(self.client.get("/api/status").json()["a2a_ready"])
             response = self.client.post(
@@ -183,9 +181,9 @@ class ShareApiRegressionTest(unittest.TestCase):
             with (
                 self.subTest(status=status),
                 self.assertLogs("snowglobe.server", level="WARNING"),
-                patch("server.has_fal_key", return_value=True),
-                patch("server.generate_accompaniment_with_fal", side_effect=FalApiError(status, "failed")),
-                patch("server.prepare_loop_wav") as normalize,
+                patch("air_de_noel.server.has_fal_key", return_value=True),
+                patch("air_de_noel.server.generate_accompaniment_with_fal", side_effect=FalApiError(status, "failed")),
+                patch("air_de_noel.server.prepare_loop_wav") as normalize,
             ):
                 response = self.client.post("/api/accompany", content=b"hum")
                 self.assertEqual(response.status_code, expected)
@@ -205,9 +203,9 @@ class ShareApiRegressionTest(unittest.TestCase):
         )
         with (
             patch.dict("os.environ", FAL_KEY="fake-key-for-mocked-provider"),
-            patch("fal_client._upload_wav", return_value="https://fal.media/mock.wav"),
-            patch("fal_client.urllib.request.urlopen", side_effect=[submit, billing_error]) as request,
-            patch("fal_client.time.sleep") as sleep,
+            patch("air_de_noel.fal_client._upload_wav", return_value="https://fal.media/mock.wav"),
+            patch("air_de_noel.fal_client.urllib.request.urlopen", side_effect=[submit, billing_error]) as request,
+            patch("air_de_noel.fal_client.time.sleep") as sleep,
         ):
             with self.assertRaises(FalApiError) as raised:
                 fal_client.generate_accompaniment_with_fal(b"synthetic recording", {"piano": 1})
@@ -218,7 +216,7 @@ class ShareApiRegressionTest(unittest.TestCase):
             sleep.assert_called_once_with(1.5)
 
     def test_accompaniment_rejects_empty_recording_before_generation(self) -> None:
-        with patch("server.has_fal_key", return_value=True), patch("server.generate_accompaniment_with_fal") as fal:
+        with patch("air_de_noel.server.has_fal_key", return_value=True), patch("air_de_noel.server.generate_accompaniment_with_fal") as fal:
             response = self.client.post("/api/accompany", content=b"")
             self.assertEqual(response.status_code, 400)
             fal.assert_not_called()
@@ -382,7 +380,7 @@ class ShareApiRegressionTest(unittest.TestCase):
             (True, "audio.mp3", "audio/mpeg", b"MP3", "TVAz"),
             (False, "audio.wav", "audio/wav", b"WAV", "V0FW"),
         ):
-            with self.subTest(success=success), patch("share_service.run_ffmpeg_mp3", return_value=False) as ffmpeg:
+            with self.subTest(success=success), patch("air_de_noel.share_service.run_ffmpeg_mp3", return_value=False) as ffmpeg:
                 if success:
                     ffmpeg.side_effect = transcode
                 card = self._create_share(payload)
@@ -397,7 +395,7 @@ class ShareApiRegressionTest(unittest.TestCase):
 
     def test_invalid_audio_rejected_before_persistence(self) -> None:
         payload = {"recipient_name": "Robin", "message": "Hello", "music_source": "generated"}
-        with patch("share_service.MAX_SHARE_AUDIO_BYTES", 2), patch("share_service._create_share_dir") as create:
+        with patch("air_de_noel.share_service.MAX_SHARE_AUDIO_BYTES", 2), patch("air_de_noel.share_service._create_share_dir") as create:
             for encoded, status in (("a", 400), ("V0FW", 413)):
                 response = self.client.post("/api/shares", json={**payload, "audio_base64": encoded})
                 self.assertEqual(response.status_code, status)
@@ -465,7 +463,7 @@ class ShareApiRegressionTest(unittest.TestCase):
         (self.shares_dir / share_id / "audio.wav").write_bytes(b"synthetic-recording")
 
         for source, expected_audio in (("generated", b"synthetic-recording"), ("bgm", b"synthetic-bgm")):
-            with self.subTest(source=source), patch("standalone_bundler.WEB_DIR", web_dir):
+            with self.subTest(source=source), patch("air_de_noel.standalone_bundler.WEB_DIR", web_dir):
                 meta = {
                     "id": share_id, "recipient_name": "Robin", "message": "Hello </script>",
                     "music_source": source, "audio_filename": "audio.wav", "audio_mime": "audio/wav",

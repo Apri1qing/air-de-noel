@@ -16,7 +16,7 @@ from typing import Any
 from fastapi import APIRouter, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 
-from envelope_config import (
+from .envelope_config import (
     BOTANICAL_OPTIONS,
     ENVELOPE_COLORS,
     LEGACY_RIBBON_STYLES,
@@ -36,8 +36,8 @@ from envelope_config import (
     WAX_MOTIFS,
     sanitize_envelope_config,
 )
-from share_audio import BGM_FILE, generated_audio, run_ffmpeg_mp3
-from standalone_bundler import (
+from .share_audio import BGM_FILE, generated_audio, run_ffmpeg_mp3
+from .standalone_bundler import (
     STANDALONE_JS_MODULES,
     STYLE_FILES,
     VENDOR_FONT_FILES,
@@ -49,7 +49,7 @@ from standalone_bundler import (
 
 logger = logging.getLogger("snowglobe.share")
 
-APP_DIR = Path(__file__).resolve().parent
+APP_DIR = Path(__file__).resolve().parents[1]
 WEB_DIR = APP_DIR / "web"
 SHARES_DIR = APP_DIR / "shares"
 

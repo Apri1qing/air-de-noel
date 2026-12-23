@@ -56,7 +56,7 @@ For optional browser checks, install the browser dependency group and Chromium, 
 ```bash
 uv sync --locked --python 3.12 --group browser
 .venv/bin/python -m playwright install chromium --only-shell
-FAL_KEY= .venv/bin/python -m uvicorn server:app --host 127.0.0.1 --port 8765
+FAL_KEY= .venv/bin/python -m uvicorn air_de_noel.server:app --host 127.0.0.1 --port 8765
 ```
 
 In a second terminal, run:
@@ -70,7 +70,17 @@ The studio flow test supplies a synthesized microphone stream and intercepts the
 
 Logs and test output belong in `log/` or `output/`, both ignored by Git.
 
-The Python files at the project root implement generation, card storage, and offline export. `web/` contains the editor and recipient page; `tests/` contains API, audio, and browser regression checks. No production account configuration, payment backend, monitoring service, user recordings, or saved customer cards is included.
+The project is organized into a Python backend package, a browser frontend, and tests:
+
+```text
+air_de_noel/  Python backend: music generation, card storage, and offline export
+web/          Editor, recipient page, styles, and bundled assets
+tests/        API, audio, and browser regression checks
+docs/         Documentation images
+licenses/     Third-party license texts
+```
+
+Project configuration and `start.sh` stay at the repository root. Runtime card data remains in the ignored root-level `shares/` directory. No production account configuration, payment backend, monitoring service, user recordings, or saved customer cards is included.
 
 ## License and bundled media
 

@@ -56,7 +56,7 @@ npm test
 ```bash
 uv sync --locked --python 3.12 --group browser
 .venv/bin/python -m playwright install chromium --only-shell
-FAL_KEY= .venv/bin/python -m uvicorn server:app --host 127.0.0.1 --port 8765
+FAL_KEY= .venv/bin/python -m uvicorn air_de_noel.server:app --host 127.0.0.1 --port 8765
 ```
 
 在另一个终端中执行：
@@ -70,7 +70,17 @@ FAL_KEY= .venv/bin/python tests/studio_flow.py --base-url http://127.0.0.1:8765
 
 日志与测试产物放在 `log/` 或 `output/`，这两个目录均被 Git 忽略。
 
-项目根目录的 Python 文件负责音乐生成、贺卡存储和离线导出；`web/` 是编辑器与收件页面；`tests/` 是 API、音频和浏览器回归测试。此版本不包含生产账户配置、支付后端、运营监控、用户录音或已有客户贺卡。
+项目按 Python 后端包、浏览器前端和测试组织：
+
+```text
+air_de_noel/  Python 后端：音乐生成、贺卡存储与离线导出
+web/          编辑器、收件页面、样式与附带素材
+tests/        API、音频与浏览器回归测试
+docs/         文档配图
+licenses/     第三方许可证原文
+```
+
+项目配置与 `start.sh` 保留在仓库根目录。运行时贺卡数据仍保存在根目录下被 Git 忽略的 `shares/`。此版本不包含生产账户配置、支付后端、运营监控、用户录音或已有客户贺卡。
 
 ## 许可证与附带素材
 

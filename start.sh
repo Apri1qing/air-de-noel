@@ -22,4 +22,4 @@ fi
 
 PORT="${PORT:-8765}"
 echo ">>> Air de Noël: http://127.0.0.1:${PORT}"
-exec .venv/bin/python -m uvicorn server:app --host 127.0.0.1 --port "$PORT"
+exec .venv/bin/python -m uvicorn air_de_noel.server:app --host 127.0.0.1 --port "$PORT"

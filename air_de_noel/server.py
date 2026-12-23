@@ -14,15 +14,15 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
-from audio_loop import DEFAULT_SR, prepare_loop_wav
-from envelope_config import ORNAMENT_CATALOG
-from fal_client import (
+from .audio_loop import DEFAULT_SR, prepare_loop_wav
+from .envelope_config import ORNAMENT_CATALOG
+from .fal_client import (
     FAL_ACE_STEP_ENDPOINT,
     FalApiError,
     generate_accompaniment_with_fal,
     has_fal_key,
 )
-from share_service import SHARES_DIR, router as share_router
+from .share_service import SHARES_DIR, router as share_router
 
 logging.basicConfig(
     level=logging.INFO,
@@ -30,7 +30,7 @@ logging.basicConfig(
 )
 logger = logging.getLogger("snowglobe.server")
 
-APP_DIR = Path(__file__).resolve().parent
+APP_DIR = Path(__file__).resolve().parents[1]
 WEB_DIR = APP_DIR / "web"
 
 __all__ = [
